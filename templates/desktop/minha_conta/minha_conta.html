@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+{% block title %}Minha Conta{% endblock %}
+
+{% block content %}
+{% load static %}
+<style>
+/* Modernização do Card (Padrão Unificado) */
+:root {
+  --primary-color: #004aad;
+  --primary-hover: #003380;
+  --accent-color: #ff7a00;
+  --border-color: #e2e8f0;
+  --bg-field: #f8fafc;
+}
+
+.section-box {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 74, 173, 0.05);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  padding: 30px;
+  transition: all 0.3s ease;
+}
+
+.section-box:hover {
+  box-shadow: 0 14px 38px rgba(0, 74, 173, 0.08);
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--primary-color);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -0.01em;
+}
+
+.section-title i {
+  background: rgba(0, 74, 173, 0.1);
+  color: var(--primary-color);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.form-label-custom {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: #64748b !important;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-label-custom i {
+  color: var(--primary-color) !important;
+  font-size: 0.9rem;
+}
+
+.display-field {
+  background: var(--bg-field);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: #1e293b;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s ease;
+}
+
+.display-field:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+}
+
+/* Container do Avatar com Efeito de Destaque */
+.profile-avatar-wrapper {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 74, 173, 0.12), 0 0 0 2px rgba(0, 74, 173, 0.08);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  position: relative;
+  transition: transform 0.3s ease;
+}
+
+.profile-avatar-wrapper:hover {
+  transform: scale(1.03);
+}
+
+.profile-avatar-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.no-avatar-box {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  margin: 0 auto;
+}
+
+/* Botões de Ação Padronizados */
+.btn-primary-custom {
+  background: #004aad;
+  color: #ffffff;
+  border: none;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 9px 22px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.btn-primary-custom:hover {
+  background: #ff7a00;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+}
+
+.btn-cancelar {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 20px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-cancelar:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+  border-color: #94a3b8;
+}
+
+@media (min-width: 992px) {
+  .border-end-lg {
+    border-right: 1px solid var(--border-color);
+  }
+}
+</style>
+
+<div class="container py-4">
+    <!-- Cabeçalho da Página -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1" style="color: var(--primary-color) !important;">
+                <i class="bi bi-person-badge"></i> Minha Conta
+            </h2>
+            <p class="text-muted mb-0" style="font-size: 0.925rem;">Visualize e gerencie suas informações centralizadas.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn-cancelar btn-modal" data-url="{% url 'alterar_senha' %}">
+                <i class="bi bi-shield-lock"></i> Alterar senha
+            </button>
+            <a href="{% url 'update_minha_conta' %}" class="btn-primary-custom">
+                <i class="bi bi-pencil-square"></i> Editar Perfil
+            </a>
+        </div>
+    </div>
+
+    <!-- Seção de Dados Pessoais -->
+    <div class="section-box my-3">
+        <div class="section-title">
+            <i class="bi bi-person"></i> Dados Pessoais
+        </div>
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-3 text-center border-end-lg pe-lg-4 d-flex flex-column align-items-center justify-content-center">
+                {% if perfil.foto %}
+                    <div class="profile-avatar-wrapper mb-2">
+                        <img src="{{ perfil.foto.url }}" alt="Foto de perfil">
+                    </div>
+                {% else %}
+                    <div class="no-avatar-box mb-2">
+                        <i class="bi bi-person-fill fs-2 mb-1 text-muted"></i>
+                        <span style="font-size: 0.75rem; font-weight: 600;">Sem foto</span>
+                    </div>
+                {% endif %}
+                <span class="badge bg-light text-secondary border mt-1" style="font-weight: 500;">
+                    {% if dados_formatados.idade != None %}
+                        {{ dados_formatados.idade }} anos
+                    {% else %}
+                        Idade não informada
+                    {% endif %}
+                </span>
+                <h5 class="fw-bold text-dark mt-2 mb-0" style="font-size: 1.05rem;">{{ request.user.get_full_name|default:request.user.username }}</h5>
+            </div>
+            <div class="col-lg-9">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label-custom"><i class="bi bi-person"></i> Usuário</label>
+                        <div class="display-field">
+                            {{ request.user.username }}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label-custom"><i class="bi bi-gender-ambiguous"></i> Sexo</label>
+                        <div class="display-field">
+                            {{ perfil.get_sexo_display|default:"Não informado" }}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label-custom"><i class="bi bi-card-heading"></i> CPF</label>
+                        <div class="display-field">
+                            {{ dados_formatados.cpf|default:"" }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label-custom"><i class="bi bi-envelope"></i> E-mail</label>
+                        <div class="display-field">
+                            {{ request.user.email|default:"" }}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label-custom"><i class="bi bi-telephone-fill"></i> Telefone</label>
+                        <div class="display-field">
+                            {{ dados_formatados.telefone|default:"" }}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label-custom"><i class="bi bi-whatsapp"></i> WhatsApp</label>
+                        <div class="display-field">
+                            {{ dados_formatados.whatsapp|default:"" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if dentista %}
+    <!-- Seção de Dados Profissionais -->
+    <div class="section-box my-3">
+        <div class="section-title">
+            <i class="bi bi-briefcase"></i> Dados Profissionais
+        </div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label-custom"><i class="bi bi-award"></i> Conselho</label>
+                <div class="display-field">
+                    {{ dentista.get_conselho_tipo_display|default:"" }}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label-custom"><i class="bi bi-hash"></i> Nº do Conselho</label>
+                <div class="display-field">
+                    {{ dentista.numero_conselho|default:"" }}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label-custom"><i class="bi bi-flag"></i> UF do Conselho</label>
+                <div class="display-field">
+                    {{ dentista.get_uf_conselho_display|default:"" }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Seção de Endereço -->
+    <div class="section-box my-3">
+        <div class="section-title">
+            <i class="bi bi-geo-alt"></i> Endereço
+        </div>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label-custom"><i class="bi bi-mailbox"></i> CEP</label>
+                <div class="display-field">
+                    {{ dados_formatados.cep|default:"" }}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label-custom"><i class="bi bi-signpost-split"></i> Rua</label>
+                <div class="display-field">
+                    {{ perfil.rua|default:"" }}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-custom"><i class="bi bi-hash"></i> Número</label>
+                <div class="display-field">
+                    {{ perfil.numero|default:"" }}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-custom"><i class="bi bi-plus-square"></i> Complemento</label>
+                <div class="display-field">
+                    {{ perfil.complemento|default:"" }}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-custom"><i class="bi bi-map"></i> Bairro</label>
+                <div class="display-field">
+                    {{ perfil.bairro|default:"" }}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-custom"><i class="bi bi-buildings"></i> Cidade</label>
+                <div class="display-field">
+                    {{ perfil.cidade|default:"" }}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-custom"><i class="bi bi-flag"></i> Estado</label>
+                <div class="display-field">
+                    {{ perfil.get_estado_display|default:"Não informado" }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include "components/modal/modal_pequeno.html" %}
+{% endblock %}

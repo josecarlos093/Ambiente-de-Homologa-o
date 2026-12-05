@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+:root { --clinic-blue: #0077b6; --clinic-light: #00b4d8; --accent-cyan: #00f5d4;}
+body {margin: 0; padding: 0; width: 100vw; height: 100vh; font-family: 'Poppins', sans-serif; background: linear-gradient(rgba(0, 50, 100, 0.75), rgba(2, 62, 138, 0.85)),  url('https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; display: flex; margin-left: 50px;
+justify-content: center; align-items: center; overflow: hidden;}
+.container {display: flex; width: 90%; max-width: 1250px; align-items: center; gap: 80px;}
+.info-section {flex: 1.2; color: white; animation: fadeInRight 1s ease-out;}
+.info-section img.logo {width: 350px; height: auto; margin-bottom: 30px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));}
+.info-section h1 {font-size: 3.5rem; line-height: 1.1; margin-bottom: 25px; font-weight: 700; text-shadow: 2px 2px 10px rgba(0,0,0,0.3);}
+.info-section p {font-size: 1.3rem; font-weight: 300; line-height: 1.6; max-width: 500px; color: rgba(255, 255, 255, 0.9);}
+.login-container {width: 450px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); padding: 60px 50px; border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 40px 100px rgba(0,0,0,0.4); text-align: center; animation: fadeInUp 0.8s ease-out;}
+.login-container h2 {font-size: 32px; margin-bottom: 10px; color: #fff; font-weight: 700;}
+.login-container p.subtitle {color: var(--accent-cyan); font-size: 16px; font-weight: 500; margin-bottom: 40px; text-transform: uppercase; letter-spacing: 2px;}
+.form-group {text-align: left; margin-bottom: 30px;}
+.form-group label {display: block; color: #fff; font-size: 14px; margin-bottom: 10px; font-weight: 600;}
+.form-group input {width: 100%; padding: 16px 20px; border-radius: 15px; border: 2px solid transparent; box-sizing: border-box; font-size: 16px; background: white; color: #222; transition: all 0.3s ease;}
+.form-group input:focus {outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 20px rgba(0, 245, 212, 0.4); transform: scale(1.02);}
+.btn-acessar {width: 100%; padding: 18px; background: linear-gradient(45deg, var(--clinic-blue), var(--clinic-light)); border: none; border-radius: 15px; color: white; font-weight: 700; font-size: 18px; cursor: pointer; margin-top: 10px; transition: 0.3s all ease; text-transform: uppercase; box-shadow: 0 10px 30px rgba(0, 119, 182, 0.3);}
+.btn-acessar:hover {background: linear-gradient(45deg, var(--clinic-light), var(--accent-cyan)); transform: translateY(-3px); box-shadow: 0 15px 40px rgba(0, 245, 212, 0.4); color: #003264;}
+.system-footer {margin-top: 40px; color:  #ffb703; font-size: 11px; letter-spacing: 1px;}
+@keyframes fadeInUp {from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); }}
+@keyframes fadeInRight {from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); }}
+.password-wrapper {position: relative;}
+.password-wrapper input {padding-right: 48px; }
+.toggle-password {position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 22px; color: #555; user-select: none;}
+.toggle-password:hover {color: #000;}
+.toast-error {position: fixed; top: 25px; right: 25px; background: rgba(231, 57, 70, 0.95); backdrop-filter: blur(10px); color: white; padding: 16px 22px; border-radius: 14px; font-weight: 500; font-size: 15px; display: flex; align-items: center; gap: 10px; box-shadow: 0 15px 40px rgba(0,0,0,0.35); animation: slideIn 0.4s ease forwards; z-index: 9999;}
+.toast-error .material-icons {font-size: 22px;}
+@keyframes slideIn {from {opacity: 0; transform: translateX(100%) translateY(-10px);} to {opacity: 1; transform: translateX(0) translateY(0);}}
+@keyframes slideOut {from {opacity: 1; transform: translateX(0);} to {opacity: 0; transform: translateX(120%);}}
+.toast-error.hide {animation: slideOut 0.4s ease forwards;}

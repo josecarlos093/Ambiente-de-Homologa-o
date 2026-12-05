@@ -1,0 +1,467 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Visualizar usuário{% endblock %}
+
+{% block content %}
+
+<style>
+.custom-card {
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+.section-title {
+    color: #004aad;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 5px;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    border-color: #cbd5e1;
+    font-size: 13px;
+    padding: 8px 12px;
+}
+
+.btn-voltar {
+    background: white;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.btn-voltar:hover {
+    background: #f8fafc;
+    color: #334155;
+}
+
+.permission-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+}
+
+.permission-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+}
+
+.badge-status {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 12px;
+}
+</style>
+
+<div class="container py-3">
+
+    <!-- Cabeçalho -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">
+                Visualizar usuário
+            </h1>
+            <p class="text-muted small mb-0">
+                Consulte os dados e horários cadastrados do usuário.
+            </p>
+        </div>
+
+        <a href="{% url 'list_usuarios' %}" class="btn-voltar">
+            <i class="fa-solid fa-arrow-left me-1"></i>
+            Voltar
+        </a>
+    </div>
+
+    <!-- Dados da Conta -->
+    <div class="card border-0 shadow-sm custom-card mb-3">
+        <div class="card-body p-3 p-md-4" style="padding-top: 1.25rem !important; padding-bottom: 1.25rem !important;">
+
+            <h6 class="section-title">
+                <i class="fa-solid fa-user"></i>
+                Dados da conta
+            </h6>
+
+            <div class="row g-3 align-items-center">
+
+                {% if perfil.foto %}
+                <div class="col-md-auto text-center pe-md-3">
+                    <img src="{{ perfil.foto.url }}" alt="Foto do usuário" class="rounded-circle shadow-sm border" style="width: 120px; height: 120px; object-fit: cover;">
+                </div>
+                {% endif %}
+
+                <div class="col">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label">Nome de usuário</label>
+                            <div class="form-control bg-light">
+                                {{ usuario.username|default:"Não informado" }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label">Nome completo</label>
+                            <div class="form-control bg-light">
+                                {{ usuario.get_full_name|default:"Não informado" }}
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Sexo</label>
+                            <div class="form-control bg-light">
+                                {{ perfil.get_sexo_display|default:"Não informado" }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label">E-mail</label>
+                            <div class="form-control bg-light">
+                                {{ usuario.email|default:"Não informado" }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Grupo de acesso</label>
+                            <div class="form-control bg-light d-flex align-items-center gap-1">
+                                {% for grupo in grupos %}
+                                    <span>{{ grupo.name }}</span>
+                                {% empty %}
+                                    <span class="text-muted">Nenhum grupo associado.</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label">Status</label>
+                            <div class="form-control bg-light d-flex align-items-center">
+                                {% if usuario.is_active %}
+                                    <span>Ativo</span>
+                                {% else %}
+                                    <span>Inativo</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label">Data de cadastro</label>
+                            <div class="form-control bg-light">
+                                {{ usuario.date_joined|date:"d/m/Y" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Dados Pessoais -->
+    <div class="card border-0 shadow-sm custom-card mb-3">
+        <div class="card-body p-3 p-md-4" style="padding-top: 1.25rem !important; padding-bottom: 1.25rem !important;">
+
+            <h6 class="section-title">
+                <i class="fa-solid fa-address-card"></i>
+                Dados pessoais
+            </h6>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">CPF</label>
+                    <div class="form-control bg-light">
+                        {{ perfil.cpf|default:"Não informado" }}
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Data de nascimento</label>
+                    <div class="form-control bg-light">
+                        {{ perfil.data_nascimento|date:"d/m/Y"|default:"Não informado" }}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Telefone</label>
+                    <div class="form-control bg-light">
+                        {{ perfil.telefone|default:"Não informado" }}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">WhatsApp</label>
+                    <div class="form-control bg-light">
+                        {{ perfil.whatsapp|default:"Não informado" }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Endereço -->
+    <div class="card border-0 shadow-sm custom-card mb-3">
+        <div class="card-body p-3 p-md-4" style="padding-top: 1.25rem !important; padding-bottom: 1.25rem !important;">
+
+            <h6 class="section-title">
+                <i class="fa-solid fa-location-dot"></i>
+                Endereço
+            </h6>
+            <div class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">CEP</label>
+                <div class="form-control bg-light">
+                    {{ perfil.cep|default:"Não informado" }}
+                </div>
+            </div>
+                <div class="col-md-4">
+                    <label class="form-label">Rua</label>
+                    <div class="form-control bg-light">
+                        {{ perfil.rua|default:"Não informado" }}
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Número</label>
+                    <div class="form-control bg-light">
+                        {{ perfil.numero|default:"Não informado" }}
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Complemento</label>
+                    <div class="form-control bg-light">
+                        {{ perfil.complemento|default:"Não informado" }}
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <label class="form-label">Bairro</label>
+                    <div class="form-control bg-light">
+                        {{ perfil.bairro|default:"Não informado" }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Cidade</label>
+                    <div class="form-control bg-light">
+                        {{ perfil.cidade|default:"Não informado" }}
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Estado</label>
+                    <div class="form-control bg-light">
+                        {{ perfil.get_estado_display|default:"Não informado" }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Perfil Profissional -->
+    {% if perfil %}
+    <div class="card border-0 shadow-sm custom-card mb-3">
+        <div class="card-body p-3 p-md-4" style="padding-top: 1.25rem !important; padding-bottom: 1.25rem !important;">
+
+            <h6 class="section-title">
+                <i class="fa-solid fa-id-card"></i>
+                Perfil profissional
+            </h6>
+
+            <div class="row g-3">
+                {% if dentista %}
+                    <div class="col-md-4">
+                        <label class="form-label">Conselho</label>
+                        <div class="form-control bg-light">
+                            {{ dentista.conselho_tipo|default:"Não informado" }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Numero do Conselho</label>
+                        <div class="form-control bg-light">
+                            {{ dentista.numero_conselho|default:"Não informado" }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">UF do conselho</label>
+                        <div class="form-control bg-light">
+                            {{ dentista.uf_conselho|default:"Não informado" }}
+                        </div>
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Permissões Individuais -->
+    <div class="card border-0 shadow-sm custom-card mb-3">
+        <div class="card-body p-3 p-md-4" style="padding-top: 1.25rem !important; padding-bottom: 1.25rem !important;">
+
+            <h6 class="section-title">
+                <i class="fa-solid fa-shield-halved"></i>
+                Permissões do usuário
+            </h6>
+
+            {% if permissoes_individuais %}
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Aplicativo</th>
+                                <th>Permissão</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for permissao in permissoes_individuais %}
+                            <tr>
+                                <td>{{ permissao.app_nome }}</td>
+                                <td>
+                                    <span class="badge bg-primary">
+                                        {{ permissao.nome }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="text-center text-muted py-3">
+                    <i class="fa-solid fa-shield-alt fa-2x mb-2 text-secondary"></i>
+                    <p class="mb-0 small">Nenhuma permissão individual cadastrada.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Horários de Atendimento -->
+    {% if tem_atendimento %}
+    <div class="card border-0 shadow-sm custom-card mb-3">
+        <div class="card-body p-3 p-md-4" style="padding-top: 1.25rem !important; padding-bottom: 1.25rem !important;">
+
+            <h6 class="section-title">
+                <i class="fa-solid fa-calendar-days"></i>
+                Horários de atendimento
+            </h6>
+
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered table-hover align-middle mb-0" style="font-size: 13px;">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Dia da semana</th>
+                            <th>Disponibilidade</th>
+                            <th>Horário de início</th>
+                            <th>Horário de fim</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dia in dias_atendimento %}
+                        <tr>
+                            <td class="fw-semibold">{{ dia.nome }}</td>
+                            <td>
+                                {% if dia.ativo %}
+                                    <span class="badge bg-success">Ativo</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inativo</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if dia.ativo %}
+                                    {{ dia.inicio|default:"-" }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if dia.ativo %}
+                                    {{ dia.fim|default:"-" }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">
+                                Nenhum horário cadastrado.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Intervalo -->
+            <h6 class="section-title">
+                <i class="fa-solid fa-mug-hot"></i>
+                Intervalo de atendimento
+            </h6>
+
+            {% if intervalo %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Início do intervalo</label>
+                        <div class="form-control bg-light">
+                            {{ intervalo.horario_inicio|time:"H:i" }}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Fim do intervalo</label>
+                        <div class="form-control bg-light">
+                            {{ intervalo.horario_fim|time:"H:i" }}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">
+                    Nenhum intervalo cadastrado.
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Botões -->
+    <div class="d-flex justify-content-end gap-2 mb-3">
+        <a href="{% url 'list_usuarios' %}" class="btn-voltar">
+            Voltar
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

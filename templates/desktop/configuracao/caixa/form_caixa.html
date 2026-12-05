@@ -1,0 +1,307 @@
+<style>
+    .modal-form-header {
+        padding: 20px 24px 16px;
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    .avatar-icon-form {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(0, 74, 173, 0.08);
+        color: #004aad;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        box-shadow: inset 0 0 0 1px rgba(0, 74, 173, 0.12);
+    }
+
+    .btn-close-custom {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background-color: #f1f5f9;
+        opacity: 0.8;
+        transition: all 0.2s ease;
+    }
+
+    .btn-close-custom:hover {
+        opacity: 1;
+        background-color: #e2e8f0;
+    }
+
+    .form-label-custom {
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    .form-control-custom,
+    .select-custom {
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: #1e293b;
+        height: 44px;
+        transition: all 0.2s ease;
+    }
+
+    .form-control-custom:focus,
+    .select-custom:focus {
+        border-color: #004aad;
+        box-shadow: 0 0 0 0.25rem rgba(0, 74, 173, 0.12);
+    }
+
+    .input-group-text-custom {
+        background-color: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-right: none;
+        border-radius: 10px 0 0 10px;
+        color: #64748b;
+        height: 44px;
+    }
+
+    .input-group .form-control-custom {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    .switch-card-custom {
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 8px 14px;
+        background: #ffffff;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.2s ease;
+    }
+
+    .switch-card-custom:hover {
+        border-color: #004aad;
+        background: #f8fafc;
+    }
+
+    .form-switch .form-check-input {
+        width: 38px;
+        height: 20px;
+        margin-left: 0;
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%2394a3b8'/%3e%3c/svg%3e");
+        background-color: #e2e8f0;
+        border-color: #cbd5e1;
+    }
+
+    .form-switch .form-check-input:checked {
+        background-color: #004aad;
+        border-color: #004aad;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23ffffff'/%3e%3c/svg%3e");
+    }
+
+    .modal-footer-custom {
+        background: #f8fafc;
+        border-top: 1px solid #f1f5f9 !important;
+        padding: 14px 24px;
+    }
+
+    .btn-cancelar {
+        background: #ffffff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 20px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-cancelar:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-color: #94a3b8;
+    }
+
+    .btn-salvar {
+        background: #004aad;
+        color: #ffffff;
+        border: none;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 22px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-salvar:hover {
+        background: #ff7a00;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+    }
+</style>
+
+<!-- Header do Modal -->
+<div class="modal-header modal-form-header border-0">
+    <div class="d-flex align-items-center gap-3">
+        <div class="avatar-icon-form">
+            <i class="fa-solid {% if form.instance.pk %}fa-pen-to-square{% else %}fa-cash-register{% endif %}"></i>
+        </div>
+
+        <div>
+            <h5 class="modal-title fw-bold text-dark mb-0">
+                {% if form.instance.pk %}
+                    Editar Caixa
+                {% else %}
+                    Novo Caixa
+                {% endif %}
+            </h5>
+
+            <span class="text-muted small">
+                {% if form.instance.pk %}
+                    Atualizar dados do caixa
+                {% else %}
+                    Cadastrar novo caixa no sistema
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+    <button type="button"
+            class="btn-close btn-close-custom"
+            data-bs-dismiss="modal"
+            aria-label="Close"></button>
+</div>
+
+<!-- Formulário -->
+<form method="post"
+      action="{% if form.instance.pk %}{% url 'update_caixa' form.instance.pk %}{% else %}{% url 'create_caixa' %}{% endif %}">
+
+    {% csrf_token %}
+
+    <div class="modal-body p-4">
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-3 py-2 px-3 mb-3 small">
+                {% for error in form.non_field_errors %}
+                    <div>
+                        <i class="fa-solid fa-circle-exclamation me-1"></i>
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Nome do Caixa -->
+        <div class="mb-3">
+            <label for="{{ form.nome.id_for_label }}"
+                   class="form-label-custom">
+                Nome do Caixa <span class="text-danger">*</span>
+            </label>
+
+            <div class="input-group">
+                <span class="input-group-text input-group-text-custom">
+                    <i class="fa-solid fa-cash-register"></i>
+                </span>
+
+                <input type="text"
+                       name="{{ form.nome.name }}"
+                       id="{{ form.nome.id_for_label }}"
+                       class="form-control form-control-custom {% if form.nome.errors %}is-invalid{% endif %}"
+                       value="{{ form.nome.value|default:'' }}"
+                       required>
+            </div>
+
+            {% for error in form.nome.errors %}
+                <div class="invalid-feedback d-block small mt-1">
+                    {{ error }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Linha Lado a Lado: Status e Padrão -->
+        <div class="row g-3 mb-3">
+
+            <!-- Status -->
+            <div class="col-md-6">
+                <label for="{{ form.status.id_for_label }}"
+                       class="form-label-custom">
+                    Status <span class="text-danger">*</span>
+                </label>
+
+                <select name="{{ form.status.name }}"
+                        id="{{ form.status.id_for_label }}"
+                        class="form-select select-custom {% if form.status.errors %}is-invalid{% endif %}">
+
+                    {% for value, label in form.status.field.choices %}
+                        <option value="{{ value }}"
+                            {% if form.status.value == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+                {% for error in form.status.errors %}
+                    <div class="invalid-feedback d-block small mt-1">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Padrão (Switch) -->
+            <div class="col-md-6">
+                <label for="{{ form.padrao.id_for_label }}" class="form-label-custom">
+                    Caixa Padrão
+                </label>
+
+                <div class="switch-card-custom form-check form-switch m-0">
+                    <label class="form-check-label text-dark small fw-semibold cursor-pointer mb-0"
+                           for="{{ form.padrao.id_for_label }}">
+                        Definir como padrão
+                    </label>
+
+                    <input type="checkbox"
+                           name="{{ form.padrao.name }}"
+                           id="{{ form.padrao.id_for_label }}"
+                           class="form-check-input"
+                           role="switch"
+                           {% if form.padrao.value %}checked{% endif %}>
+                </div>
+
+                {% for error in form.padrao.errors %}
+                    <div class="invalid-feedback d-block small mt-1">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Rodapé -->
+    <div class="modal-footer modal-footer-custom border-0 d-flex justify-content-end gap-2">
+        <button type="button"
+                class="btn btn-cancelar"
+                data-bs-dismiss="modal">
+            Cancelar
+        </button>
+
+        <button type="submit"
+                class="btn btn-salvar">
+            <i class="fa-solid {% if form.instance.pk %}fa-arrows-rotate{% else %}fa-floppy-disk{% endif %} me-1"></i>
+
+            {% if form.instance.pk %}
+                Atualizar Caixa
+            {% else %}
+                Salvar Caixa
+            {% endif %}
+        </button>
+    </div>
+
+</form>

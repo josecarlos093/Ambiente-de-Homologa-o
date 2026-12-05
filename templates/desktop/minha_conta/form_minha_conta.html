@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+{% block title %}Editar Minha Conta{% endblock %}
+
+{% block content %}
+{% load static %}
+<style>
+/* Modernização do Card (Padrão Unificado) */
+:root {
+  --primary-color: #004aad;
+  --primary-hover: #003380;
+  --accent-color: #ff7a00;
+  --border-color: #e2e8f0;
+  --bg-field: #f8fafc;
+}
+
+.section-box {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 74, 173, 0.05);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  padding: 30px;
+  transition: all 0.3s ease;
+}
+
+.section-box:hover {
+  box-shadow: 0 14px 38px rgba(0, 74, 173, 0.08);
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--primary-color);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -0.01em;
+}
+
+.section-title i {
+  background: rgba(0, 74, 173, 0.1);
+  color: var(--primary-color);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.form-label-custom {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: #64748b !important;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-label-custom i {
+  color: var(--primary-color) !important;
+  font-size: 0.9rem;
+}
+
+/* Customização dos Inputs e Selects para o Padrão do Sistema */
+.form-control, .form-select {
+  background: var(--bg-field) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  font-size: 0.925rem !important;
+  font-weight: 500 !important;
+  color: #1e293b !important;
+  min-height: 44px !important;
+  transition: all 0.2s ease !important;
+  box-shadow: none !important;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #cbd5e1 !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.1) !important;
+}
+
+.errorlist {
+  list-style: none; 
+  padding: 0; 
+  margin: 5px 0 0; 
+  color: #dc3545; 
+  font-size: 0.75rem; 
+  font-weight: 600;
+}
+
+/* Container do Avatar com Efeito de Destaque */
+.profile-avatar-wrapper {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 74, 173, 0.12), 0 0 0 2px rgba(0, 74, 173, 0.08);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  position: relative;
+  transition: transform 0.3s ease;
+}
+
+.profile-avatar-wrapper:hover {
+  transform: scale(1.03);
+}
+
+.profile-avatar-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.no-avatar-box {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  margin: 0 auto;
+}
+
+.foto-container {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.foto-overlay {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--primary-color);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid white;
+  pointer-events: none;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  transition: background-color 0.2s ease;
+}
+
+.foto-container:hover .foto-overlay {
+  background-color: var(--accent-color);
+}
+
+/* Botões de Ação Padronizados */
+.btn-primary-custom {
+  background: #004aad;
+  color: #ffffff;
+  border: none;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 9px 22px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.btn-primary-custom:hover {
+  background: #ff7a00;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+}
+
+.btn-cancelar {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 20px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-cancelar:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+  border-color: #94a3b8;
+}
+
+@media (min-width: 992px) {
+  .border-end-lg {
+    border-right: 1px solid var(--border-color);
+  }
+}
+</style>
+
+<div class="container py-4">
+    <!-- Cabeçalho da Página -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1" style="color: var(--primary-color) !important;">
+                <i class="bi bi-person-badge"></i> Editar Minha Conta
+            </h2>
+            <p class="text-muted mb-0" style="font-size: 0.925rem;">Atualize suas informações centralizadas.</p>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Seção de Dados Pessoais com Avatar -->
+        <div class="section-box my-3">
+            <div class="section-title">
+                <i class="bi bi-person"></i> Dados Pessoais
+            </div>
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-3 text-center border-end-lg pe-lg-4 d-flex flex-column align-items-center justify-content-center">
+                    <label for="{{ foto_form.foto.id_for_label }}" style="cursor: pointer; margin-bottom: 0;">
+                        <div class="foto-container">
+                            {% if perfil_form.instance.foto %}
+                                <div class="profile-avatar-wrapper">
+                                    <img id="preview-foto" src="{{ perfil_form.instance.foto.url }}" alt="Foto de perfil">
+                                </div>
+                            {% else %}
+                                <div id="preview-foto" class="no-avatar-box">
+                                    <i class="bi bi-person-fill fs-2 mb-1 text-muted"></i>
+                                    <span style="font-size: 0.75rem; font-weight: 600;">Sem foto</span>
+                                </div>
+                            {% endif %}
+                            <div class="foto-overlay">
+                                <i class="bi bi-camera-fill"></i>
+                            </div>
+                        </div>
+                    </label>
+                    <div style="display: none;">{{ foto_form.foto }}</div>
+                    {{ foto_form.foto.errors }}
+                    <small class="text-muted mt-2" style="font-size: 0.75rem; font-weight: 600;">Clique na foto para alterar</small>
+                </div>
+                
+                <div class="col-lg-9">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label-custom"><i class="bi bi-person"></i> Usuário</label>
+                            {{ user_form.username }}
+                            {{ user_form.username.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom"><i class="bi bi-person"></i> Primeiro Nome</label>
+                            {{ user_form.first_name }}
+                            {{ user_form.first_name.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom"><i class="bi bi-person"></i> Último Nome</label>
+                            {{ user_form.last_name }}
+                            {{ user_form.last_name.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom"><i class="bi bi-card-heading"></i> CPF</label>
+                            {{ perfil_form.cpf }}
+                            {{ perfil_form.cpf.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom"><i class="bi bi-gender-ambiguous"></i> Sexo</label>
+                            {{ perfil_form.sexo }}
+                            {{ perfil_form.sexo.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom"><i class="bi bi-calendar-event"></i> Data Nascimento</label>
+                            {{ perfil_form.data_nascimento }}
+                            {{ perfil_form.data_nascimento.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-custom"><i class="bi bi-envelope"></i> E-mail</label>
+                            {{ user_form.email }}
+                            {{ user_form.email.errors }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label-custom"><i class="bi bi-telephone-fill"></i> Telefone</label>
+                            {{ perfil_form.telefone }}
+                            {{ perfil_form.telefone.errors }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label-custom"><i class="bi bi-whatsapp"></i> WhatsApp</label>
+                            {{ perfil_form.whatsapp }}
+                            {{ perfil_form.whatsapp.errors }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if dentista_form %}
+        <!-- Seção de Dados Profissionais -->
+        <div class="section-box my-3">
+            <div class="section-title">
+                <i class="bi bi-briefcase"></i> Dados Profissionais
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label-custom"><i class="bi bi-award"></i> Conselho</label>
+                    {{ dentista_form.conselho_tipo }}
+                    {{ dentista_form.conselho_tipo.errors }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label-custom"><i class="bi bi-hash"></i> Número do Conselho</label>
+                    {{ dentista_form.numero_conselho }}
+                    {{ dentista_form.numero_conselho.errors }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label-custom"><i class="bi bi-flag"></i> UF do Conselho</label>
+                    {{ dentista_form.uf_conselho }}
+                    {{ dentista_form.uf_conselho.errors }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Seção de Endereço -->
+        <div class="section-box my-3">
+            <div class="section-title">
+                <i class="bi bi-geo-alt"></i> Endereço
+            </div>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label-custom"><i class="bi bi-mailbox"></i> CEP</label>
+                    {{ perfil_form.cep }}
+                    {{ perfil_form.cep.errors }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-custom"><i class="bi bi-signpost-split"></i> Rua</label>
+                    {{ perfil_form.rua }}
+                    {{ perfil_form.rua.errors }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-custom"><i class="bi bi-hash"></i> Número</label>
+                    {{ perfil_form.numero }}
+                    {{ perfil_form.numero.errors }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-custom"><i class="bi bi-plus-square"></i> Complemento</label>
+                    {{ perfil_form.complemento }}
+                    {{ perfil_form.complemento.errors }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-custom"><i class="bi bi-map"></i> Bairro</label>
+                    {{ perfil_form.bairro }}
+                    {{ perfil_form.bairro.errors }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-custom"><i class="bi bi-buildings"></i> Cidade</label>
+                    {{ perfil_form.cidade }}
+                    {{ perfil_form.cidade.errors }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-custom"><i class="bi bi-flag"></i> Estado</label>
+                    {{ perfil_form.estado }}
+                    {{ perfil_form.estado.errors }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Botões de Ação Final -->
+        <div class="d-flex justify-content-end align-items-center pt-3">
+            <a href="{% url 'minha_conta' %}" class="btn-cancelar me-2">
+                Cancelar
+            </a>
+            <button type="submit" class="btn-primary-custom">
+                <i class="bi bi-check-lg"></i> Salvar Alterações
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

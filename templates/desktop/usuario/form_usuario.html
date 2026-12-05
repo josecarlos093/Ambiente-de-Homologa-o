@@ -1,0 +1,590 @@
+{% extends 'base.html' %} {% load static %}
+
+{% block title %} {% if form.instance.pk %}Editar usuário{% else %}Novo usuário{% endif %} {% endblock %}
+
+{% block content %}
+
+<style>
+.custom-card {
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+.section-title {
+    color: #004aad;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 5px;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    border-color: #cbd5e1;
+    font-size: 13px;
+    padding: 8px 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #004aad;
+    box-shadow: 0 0 0 3px rgba(0, 74, 173, .1);
+}
+
+.btn-salvar {
+    background: #004aad;
+    color: white;
+    border: none;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.btn-salvar:hover {
+    background: #ff7a00;
+    color: white;
+}
+
+.btn-voltar {
+    background: white;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.permission-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+}
+
+.permission-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+}
+
+.permission-item label {
+    cursor: pointer;
+}
+
+.permission-item input {
+    margin-right: 6px;
+}
+
+.errorlist {
+    color: #dc2626;
+    font-size: 12px;
+    list-style: none;
+    padding: 0;
+    margin-top: 5px;
+}
+</style>
+
+<div class="container py-3">
+
+    <!-- Cabeçalho -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">
+                {% if form.instance.pk %}
+                    Editar usuário
+                {% else %}
+                    Novo usuário
+                {% endif %}
+            </h1>
+
+            <p class="text-muted small mb-0">
+                Gerencie os dados de acesso e as permissões do usuário.
+            </p>
+        </div>
+
+        <a href="{% url 'list_usuarios' %}" class="btn-voltar">
+            <i class="fa-solid fa-arrow-left me-1"></i>
+            Voltar
+        </a>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Dados do usuário -->
+        <div class="card border-0 shadow-sm custom-card mb-3">
+            <div class="card-body p-3 p-md-4" style="padding-top: 1.25rem !important; padding-bottom: 1.25rem !important;">
+
+                <h6 class="section-title">
+                    <i class="fa-solid fa-user"></i>
+                    Dados do usuário
+                </h6>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Nome de usuário</label>
+                        {{ form.username }}
+                        {{ form.username.errors }}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Primeiro nome</label>
+                        {{ form.first_name }}
+                        {{ form.first_name.errors }}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Sobrenome</label>
+                        {{ form.last_name }}
+                        {{ form.last_name.errors }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">E-mail</label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Grupo</label>
+                        {{ form.grupo }}
+                        {{ form.grupo.errors }}
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Status</label>
+                        {{ form.is_active }}
+                        {{ form.is_active.errors }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Senha -->
+        <div class="card border-0 shadow-sm custom-card mb-3">
+            <div class="card-body p-3 p-md-4" style="padding-top: 1.25rem !important; padding-bottom: 1.25rem !important;">
+
+                <h6 class="section-title">
+                    <i class="fa-solid fa-lock"></i>
+                    Segurança e senha
+                </h6>
+
+                {% if form.instance.pk %}
+                    <p class="text-muted small mb-3">
+                        Deixe os campos vazios para manter a senha atual.
+                    </p>
+                {% else %}
+                    <p class="text-muted small mb-3">
+                        Defina uma senha para o novo usuário.
+                    </p>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Senha</label>
+                        {{ form.password1 }}
+                        {{ form.password1.errors }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Confirmar senha</label>
+                        {{ form.password2 }}
+                        {{ form.password2.errors }}
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Permissões -->
+        <div class="card border-0 shadow-sm custom-card mb-3">
+            <div class="card-body p-3 p-md-4" style="padding-top: 1.25rem !important; padding-bottom: 1.25rem !important;">
+
+                <h6 class="section-title">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Permissões do usuário
+                </h6>
+
+                <p class="text-muted small mb-3">
+                    Selecione quais permissões do grupo serão concedidas a este usuário.
+                </p>
+
+                <div id="listaPermissoes" class="permission-container">
+
+                    {% for permissao in form.permissoes %}
+                        <div class="permission-item">
+                            <label>
+                                {{ permissao.tag }}
+                                {{ permissao.choice_label }}
+                            </label>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted small">
+                            Selecione um grupo para visualizar as permissões disponíveis.
+                        </p>
+                    {% endfor %}
+
+                </div>
+
+                {{ form.permissoes.errors }}
+
+            </div>
+        </div>
+        
+<!-- Atendimento do Dentista -->
+<div class="card border-0 shadow-sm custom-card mb-3"
+     id="cardAtendimento"
+     style="display:none;">
+
+    <div class="card-body p-3 p-md-4">
+
+        <h6 class="section-title">
+            <i class="fa-solid fa-calendar-days"></i>
+            Horários de atendimento
+        </h6>
+
+        <p class="text-muted small mb-3">
+            Configure os dias e horários de disponibilidade do dentista.
+        </p>
+
+        {% for item in dias_atendimento %}
+
+        <div class="row align-items-center g-3 border-bottom py-3">
+
+            <div class="col-md-3">
+
+                <div class="form-check">
+
+                    <input
+                        type="checkbox"
+                        class="form-check-input"
+                        name="ativo_{{ item.dia }}"
+                        id="ativo_{{ item.dia }}"
+                        {% if item.ativo %}checked{% endif %}
+                        onchange="controlarHorario({{ item.dia }})">
+
+                    <label class="form-check-label fw-semibold"
+                           for="ativo_{{ item.dia }}">
+                        {{ item.nome }}
+                    </label>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label class="form-label">Início</label>
+
+                <input
+                    type="time"
+                    name="inicio_{{ item.dia }}"
+                    id="inicio_{{ item.dia }}"
+                    class="form-control"
+                    value="{{ item.inicio }}">
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label class="form-label">Fim</label>
+
+                <input
+                    type="time"
+                    name="fim_{{ item.dia }}"
+                    id="fim_{{ item.dia }}"
+                    class="form-control"
+                    value="{{ item.fim }}">
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        <h6 class="section-title mt-4">
+            <i class="fa-solid fa-mug-hot"></i>
+            Intervalo de atendimento
+        </h6>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Início do intervalo
+                </label>
+
+                <input
+                    type="time"
+                    name="intervalo_inicio"
+                    class="form-control"
+                    value="{{ intervalo.horario_inicio|time:'H:i'|default:'' }}">
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Fim do intervalo
+                </label>
+
+                <input
+                    type="time"
+                    name="intervalo_fim"
+                    class="form-control"
+                    value="{{ intervalo.horario_fim|time:'H:i'|default:'' }}">
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+        <!-- Botões -->
+        <div class="d-flex justify-content-end gap-2 mb-3">
+
+            <a href="{% url 'list_usuarios' %}" class="btn-voltar">
+                Cancelar
+            </a>
+
+            <button type="submit" class="btn-salvar">
+                <i class="fa-solid fa-floppy-disk me-1"></i>
+
+                {% if form.instance.pk %}
+                    Salvar alterações
+                {% else %}
+                    Cadastrar usuário
+                {% endif %}
+            </button>
+
+        </div>
+
+    </form>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const selectGrupo = document.getElementById("id_grupo");
+    const listaPermissoes = document.getElementById("listaPermissoes");
+    const cardAtendimento = document.getElementById("cardAtendimento");
+
+    if (!selectGrupo) return;
+    
+    function carregarPermissoes() {
+
+        if (!listaPermissoes) return;
+
+        const grupoId = selectGrupo.value;
+
+        if (!grupoId) {
+            listaPermissoes.innerHTML = `
+                <p class="text-muted small">
+                    Selecione um grupo para visualizar as permissões.
+                </p>
+            `;
+            return;
+        }
+
+        listaPermissoes.innerHTML = `
+            <p class="text-muted small">
+                Carregando permissões...
+            </p>
+        `;
+
+        const usuarioId = "{{ form.instance.pk|default:'' }}";
+
+        const url = new URL(
+            "{% url 'permissoes_grupo' %}",
+            window.location.origin
+        );
+
+        url.searchParams.set("grupo_id", grupoId);
+
+        if (usuarioId) {
+            url.searchParams.set("usuario_id", usuarioId);
+        }
+
+        fetch(url)
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error("Erro ao carregar permissões.");
+                }
+
+                return response.json();
+
+            })
+            .then(data => {
+
+                listaPermissoes.innerHTML = "";
+
+                if (!data.permissoes.length) {
+                    listaPermissoes.innerHTML = `
+                        <p class="text-muted small">
+                            Este grupo não possui permissões cadastradas.
+                        </p>
+                    `;
+                    return;
+                }
+
+                const grupos = {};
+
+                data.permissoes.forEach(permissao => {
+
+                    const app = permissao.app_label;
+
+                    if (!grupos[app]) {
+                        grupos[app] = {
+                            nome: permissao.app_nome,
+                            permissoes: []
+                        };
+                    }
+
+                    grupos[app].permissoes.push(permissao);
+
+                });
+
+                Object.keys(grupos).sort().forEach(app => {
+
+                    const secao = document.createElement("div");
+                    secao.className = "mb-4";
+
+                    const titulo = document.createElement("h6");
+
+                    titulo.className =
+                        "fw-bold text-primary border-bottom pb-2";
+
+                    const icone = document.createElement("i");
+                    icone.className = "fa-solid fa-folder me-2";
+
+                    titulo.appendChild(icone);
+
+                    titulo.appendChild(
+                        document.createTextNode(grupos[app].nome)
+                    );
+
+                    secao.appendChild(titulo);
+
+                    const container = document.createElement("div");
+                    container.className = "permission-container";
+
+                    grupos[app].permissoes.forEach(permissao => {
+
+                        const item = document.createElement("div");
+                        item.className = "permission-item";
+
+                        const label = document.createElement("label");
+
+                        const checkbox = document.createElement("input");
+
+                        checkbox.type = "checkbox";
+                        checkbox.name = "permissoes";
+                        checkbox.value = permissao.id;
+                        checkbox.className = "form-check-input me-2";
+
+                        checkbox.checked = permissao.selecionada;
+
+                        label.appendChild(checkbox);
+
+                        label.appendChild(
+                            document.createTextNode(permissao.nome)
+                        );
+
+                        item.appendChild(label);
+                        container.appendChild(item);
+
+                    });
+
+                    secao.appendChild(container);
+                    listaPermissoes.appendChild(secao);
+
+                });
+
+            })
+            .catch(error => {
+
+                listaPermissoes.innerHTML = `
+                    <p class="text-danger small">
+                        Não foi possível carregar as permissões.
+                    </p>
+                `;
+
+                console.error(error);
+
+            });
+    }
+
+    selectGrupo.addEventListener("change", carregarPermissoes);
+
+    carregarPermissoes();
+
+
+    // =====================================
+    // ATENDIMENTO DO DENTISTA
+    // =====================================
+
+    function verificarGrupo() {
+
+        if (!cardAtendimento) return;
+
+        const nome = selectGrupo.options[
+            selectGrupo.selectedIndex
+        ]?.text.trim();
+
+        const mostrar = [
+            "Dentista",
+            "Administrador"
+        ].includes(nome);
+
+        cardAtendimento.style.display =
+            mostrar ? "block" : "none";
+    }
+
+    // Controla os horários de cada dia
+    window.controlarHorario = function (dia) {
+
+        const checkbox = document.getElementById(`ativo_${dia}`);
+        const inicio = document.getElementById(`inicio_${dia}`);
+        const fim = document.getElementById(`fim_${dia}`);
+
+        if (!checkbox || !inicio || !fim) return;
+
+        inicio.disabled = !checkbox.checked;
+        fim.disabled = !checkbox.checked;
+    };
+
+    // Atualiza quando troca o grupo
+    selectGrupo.addEventListener("change", verificarGrupo);
+
+    // Verifica o grupo ao abrir cadastro ou edição
+    verificarGrupo();
+
+    // Inicializa os sete dias
+    for (let dia = 0; dia <= 6; dia++) {
+        controlarHorario(dia);
+    }
+
+});
+</script>
+{% endblock %}

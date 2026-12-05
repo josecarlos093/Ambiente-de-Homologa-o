@@ -1,0 +1,278 @@
+
+{% load static %}
+
+<style>
+    .modal-detail-compromisso-header {
+        background: linear-gradient(135deg, #004aad 0%, #003580 100%);
+        color: #fff;
+        padding: 20px 22px;
+        border-radius: 14px 14px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+    .compromisso-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 15px;
+        background: rgba(255,255,255,.16);
+        border: 2px solid rgba(255,255,255,.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .detail-compromisso-section {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 15px 16px;
+        margin-bottom: 14px;
+    }
+
+    .detail-section-title {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        color: #004aad;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .detail-section-title i {
+        color: #ff7a00;
+    }
+
+    .compromisso-info-label {
+        font-size: 12px;
+        color: #64748b;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .compromisso-info-value {
+        color: #1e293b;
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+    .dentista-avatar-fallback {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #004aad, #003580);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+</style>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+    <!-- Cabeçalho -->
+    <div class="modal-detail-compromisso-header">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="compromisso-avatar">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+
+            <div>
+                <h5 class="fw-bold mb-1 text-white">
+                    {{ compromisso.titulo }}
+                </h5>
+
+                <div class="small opacity-90">
+                    <i class="fa-solid fa-user-doctor me-1"
+                       style="color:#ff7a00;"></i>
+                    {{ dentista_nome }}
+                </div>
+            </div>
+
+        </div>
+
+        <button type="button"
+                class="btn-close btn-close-white"
+                data-bs-dismiss="modal"
+                aria-label="Fechar">
+        </button>
+
+    </div>
+
+    <div class="card-body p-4">
+
+        <!-- Tipo de compromisso -->
+        <div class="detail-compromisso-section">
+
+            <div class="detail-section-title">
+                <i class="fa-solid fa-calendar-day"></i>
+                Tipo de compromisso
+            </div>
+
+            {% if compromisso.dia_inteiro %}
+
+                <span class="badge bg-info text-dark px-3 py-2">
+                    <i class="fa-solid fa-sun me-1"></i>
+                    Compromisso de dia inteiro
+                </span>
+
+            {% else %}
+
+                <span class="badge bg-primary px-3 py-2">
+                    <i class="fa-solid fa-clock me-1"></i>
+                    Compromisso com horário definido
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Descrição -->
+        <div class="detail-compromisso-section">
+
+            <div class="detail-section-title">
+                <i class="fa-solid fa-align-left"></i>
+                Descrição do compromisso
+            </div>
+
+            <p class="text-dark mb-0"
+               style="white-space: pre-line;">
+                {{ compromisso.descricao|default:"Nenhuma descrição informada." }}
+            </p>
+
+        </div>
+
+        <!-- Data e horário -->
+        <div class="detail-compromisso-section">
+
+            <div class="detail-section-title">
+                <i class="fa-regular fa-calendar"></i>
+                Informações de data e horário
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-sm-6">
+
+                    <span class="compromisso-info-label">
+                        Data inicial
+                    </span>
+
+                    <div class="compromisso-info-value">
+                        <i class="fa-solid fa-calendar-plus text-primary me-1"></i>
+                        {{ compromisso.comeca_em|date:"d/m/Y" }}
+                    </div>
+
+                </div>
+
+                <div class="col-sm-6">
+
+                    <span class="compromisso-info-label">
+                        Data final
+                    </span>
+
+                    <div class="compromisso-info-value">
+                        <i class="fa-solid fa-calendar-check text-primary me-1"></i>
+
+                        {% if compromisso.termina_em %}
+                            {{ compromisso.termina_em|date:"d/m/Y" }}
+                        {% else %}
+                            Não informada
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                {% if not compromisso.dia_inteiro %}
+
+                    <div class="col-sm-6">
+
+                        <span class="compromisso-info-label">
+                            Horário de início
+                        </span>
+
+                        <div class="compromisso-info-value">
+                            <i class="fa-regular fa-clock text-primary me-1"></i>
+                            {{ compromisso.horario_inicio|time:"H:i" }}
+                        </div>
+
+                    </div>
+
+                    <div class="col-sm-6">
+
+                        <span class="compromisso-info-label">
+                            Horário de término
+                        </span>
+
+                        <div class="compromisso-info-value">
+                            <i class="fa-regular fa-clock text-primary me-1"></i>
+                            {{ compromisso.horario_fim|time:"H:i" }}
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- Profissional responsável -->
+        <div class="detail-compromisso-section mb-0">
+
+            <div class="detail-section-title">
+                <i class="fa-solid fa-user-doctor"></i>
+                Profissional responsável
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="dentista-avatar-fallback">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+
+                <div>
+                    <strong class="text-dark d-block">
+                        {{ dentista_nome }}
+                    </strong>
+
+                    <span class="text-muted small">
+                        Dentista responsável pelo compromisso
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Rodapé -->
+    <div class="card-footer bg-light border-top px-4 py-3
+                d-flex justify-content-end">
+
+        <button type="button"
+                class="btn btn-light border fw-semibold"
+                data-bs-dismiss="modal">
+
+            <i class="fa-solid fa-xmark me-1"></i>
+            Fechar
+
+        </button>
+
+    </div>
+
+</div>

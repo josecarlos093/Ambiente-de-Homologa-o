@@ -1,0 +1,305 @@
+<style>
+    .modal-form-encaixe-header {
+        background: linear-gradient(135deg, #004aad 0%, #003580 100%);
+        color: #ffffff;
+        padding: 18px 22px;
+        border-radius: 14px 14px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .encaixe-form-section {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+    }
+
+    .encaixe-form-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .encaixe-section-title {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: #004aad;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-encaixe-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-encaixe-label i {
+        color: #ff7a00;
+    }
+
+    .encaixe-switch-card {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 9px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 40px;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .encaixe-switch-card:hover {
+        border-color: #004aad;
+    }
+
+    .encaixe-switch-card.urgente-card:has(input:checked) {
+        background: rgba(220, 38, 38, 0.06);
+        border-color: rgba(220, 38, 38, 0.45);
+    }
+
+    .encaixe-switch-card.qualquer-data-card:has(input:checked) {
+        background: rgba(0, 74, 173, 0.06);
+        border-color: #004aad;
+    }
+
+    .encaixe-switch-card .form-check-input {
+        margin: 0;
+        cursor: pointer;
+    }
+
+    /* Oculta Data Preferida automaticamente quando "Qualquer data disponível" estiver marcado */
+    #blocoDisponibilidadeEncaixe:has(input[name="qualquer_data"]:checked) #grupoDataPreferidaEncaixe {
+        display: none !important;
+    }
+
+    .btn-salvar-encaixe {
+        background: #004aad;
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 9px 22px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 10px rgba(0, 74, 173, 0.22);
+        transition: all 0.2s ease;
+    }
+
+    .btn-salvar-encaixe:hover {
+        background: #ff7a00;
+        color: #ffffff;
+        box-shadow: 0 6px 14px rgba(255, 122, 0, 0.3);
+    }
+</style>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+    <!-- Cabeçalho -->
+    <div class="modal-form-encaixe-header">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid {% if form.instance.pk %}fa-pen-to-square{% else %}fa-clock-rotate-left{% endif %} fs-5" style="color: #ff7a00;"></i>
+            <div>
+                <h5 class="mb-0 fw-bold">
+                    {% if form.instance.pk %}Editar Encaixe{% else %}Novo Encaixe{% endif %}
+                </h5>
+                <small class="opacity-75">
+                    {% if form.instance.pk %}
+                        Atualize as preferências de encaixe de {{ form.instance.paciente }}
+                    {% else %}
+                        Adicione um paciente à lista de espera por encaixe
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+    </div>
+
+    <form method="post"
+          action="{% if form.instance.pk %}{% url 'update_encaixe' form.instance.pk %}{% else %}{% url 'create_encaixe' %}{% endif %}"
+          id="formEncaixeModal"
+          novalidate>
+        {% csrf_token %}
+
+        <div class="card-body p-4">
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2 small mb-3">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- BLOCO 1: IDENTIFICAÇÃO -->
+            <div class="encaixe-form-section">
+                <div class="encaixe-section-title">
+                    <i class="fa-solid fa-address-card"></i>
+                    <span>Identificação</span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.paciente.id_for_label }}" class="form-encaixe-label">
+                            <i class="fa-solid fa-user"></i>
+                            <span>Paciente</span>
+                        </label>
+                        {{ form.paciente }}
+                        {% if form.paciente.errors %}
+                            <div class="text-danger small mt-1">{{ form.paciente.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.dentista.id_for_label }}" class="form-encaixe-label">
+                            <i class="fa-solid fa-user-doctor"></i>
+                            <span>Dentista</span>
+                        </label>
+                        {{ form.dentista }}
+                        {% if form.dentista.errors %}
+                            <div class="text-danger small mt-1">{{ form.dentista.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOCO 2: DISPONIBILIDADE E HORÁRIO -->
+            <div class="encaixe-form-section" id="blocoDisponibilidadeEncaixe">
+                <div class="encaixe-section-title">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    <span>Disponibilidade e Horário</span>
+                </div>
+
+                <div class="row g-3 align-items-end">
+                    <!-- Switch: Qualquer Data -->
+                    <div class="col-md-6">
+                        <span class="form-encaixe-label">
+                            <i class="fa-regular fa-calendar-check"></i>
+                            <span>Flexibilidade</span>
+                        </span>
+                        <div class="encaixe-switch-card qualquer-data-card form-switch mb-0"
+                             onchange="const inp = document.querySelector('#formEncaixeModal input[name=data_preferida]'); const chk = this.querySelector('input'); if(inp){ inp.disabled = chk.checked; if(chk.checked) inp.value = ''; }">
+                            <label class="fw-semibold text-dark small mb-0 flex-grow-1"
+                                   for="{{ form.qualquer_data.id_for_label }}"
+                                   style="cursor: pointer;">
+                                Qualquer data disponível
+                            </label>
+                            {{ form.qualquer_data }}
+                        </div>
+                        {% if form.qualquer_data.errors %}
+                            <div class="text-danger small mt-1">{{ form.qualquer_data.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Data Preferida (some automaticamente quando Qualquer Data estiver marcado) -->
+                    <div class="col-md-6" id="grupoDataPreferidaEncaixe">
+                        <label for="{{ form.data_preferida.id_for_label }}" class="form-encaixe-label">
+                            <i class="fa-regular fa-calendar"></i>
+                            <span>Data Preferida</span>
+                        </label>
+                        {{ form.data_preferida }}
+                        {% if form.data_preferida.errors %}
+                            <div class="text-danger small mt-1">{{ form.data_preferida.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Turno Desejado -->
+                    <div class="col-md-6">
+                        <label for="{{ form.turno_desejado.id_for_label }}" class="form-encaixe-label">
+                            <i class="fa-regular fa-clock"></i>
+                            <span>Turno Desejado</span>
+                        </label>
+                        {{ form.turno_desejado }}
+                        {% if form.turno_desejado.errors %}
+                            <div class="text-danger small mt-1">{{ form.turno_desejado.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Switch: Urgente -->
+                    <div class="col-md-6">
+                        <span class="form-encaixe-label">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>Prioridade</span>
+                        </span>
+                        <div class="encaixe-switch-card urgente-card form-switch mb-0">
+                            <label class="fw-semibold text-danger small mb-0 flex-grow-1"
+                                   for="{{ form.urgente.id_for_label }}"
+                                   style="cursor: pointer;">
+                                Atendimento Urgente
+                            </label>
+                            {{ form.urgente }}
+                        </div>
+                        {% if form.urgente.errors %}
+                            <div class="text-danger small mt-1">{{ form.urgente.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- BLOCO 3: DETALHES ADICIONAIS -->
+            <div class="encaixe-form-section">
+                <div class="encaixe-section-title">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Detalhes Adicionais</span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.plano.id_for_label }}" class="form-encaixe-label">
+                            <i class="fa-regular fa-id-card"></i>
+                            <span>Plano / Convênio</span>
+                        </label>
+                        {{ form.plano }}
+                        {% if form.plano.errors %}
+                            <div class="text-danger small mt-1">{{ form.plano.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.etiqueta.id_for_label }}" class="form-encaixe-label">
+                            <i class="fa-solid fa-tag"></i>
+                            <span>Etiqueta</span>
+                        </label>
+                        {{ form.etiqueta }}
+                        {% if form.etiqueta.errors %}
+                            <div class="text-danger small mt-1">{{ form.etiqueta.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-12">
+                        <label for="{{ form.observacao.id_for_label }}" class="form-encaixe-label">
+                            <i class="fa-regular fa-note-sticky"></i>
+                            <span>Observações</span>
+                        </label>
+                        {{ form.observacao }}
+                        {% if form.observacao.errors %}
+                            <div class="text-danger small mt-1">{{ form.observacao.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer bg-light border-top px-4 py-3 d-flex justify-content-end align-items-center gap-2">
+            <button type="button" class="btn btn-light border fw-semibold" data-bs-dismiss="modal">
+                Cancelar
+            </button>
+            <button type="submit" class="btn-salvar-encaixe">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>{% if form.instance.pk %}Atualizar Encaixe{% else %}Salvar Encaixe{% endif %}</span>
+            </button>
+        </div>
+    </form>
+</div>

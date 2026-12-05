@@ -1,0 +1,303 @@
+<style>
+    .modal-encaixe-header {
+        background: linear-gradient(135deg, #004aad 0%, #003580 100%);
+        color: #ffffff;
+        padding: 18px 22px;
+        border-radius: 14px 14px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .modal-encaixe-badge {
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 11px;
+        border-radius: 999px;
+    }
+
+    .btn-novo-encaixe {
+        background: #ff7a00;
+        color: #ffffff;
+        border: none;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 6px 13px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-novo-encaixe:hover {
+        background: #e66e00;
+        color: #ffffff;
+    }
+
+    .encaixe-item-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #004aad;
+        border-radius: 12px;
+        padding: 13px 16px;
+        transition: all 0.15s ease;
+    }
+
+    .encaixe-item-card.urgente {
+        border-left-color: #dc2626;
+        background: linear-gradient(90deg, rgba(220, 38, 38, 0.03) 0%, #ffffff 35%);
+    }
+
+    .encaixe-item-card:hover {
+        border-color: rgba(0, 74, 173, 0.3);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .encaixe-pill-azul {
+        background: rgba(0, 74, 173, 0.08);
+        color: #004aad;
+        border: 1px solid rgba(0, 74, 173, 0.22);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+    }
+
+    .encaixe-pill-laranja {
+        background: rgba(255, 122, 0, 0.1);
+        color: #c2410c;
+        border: 1px solid rgba(255, 122, 0, 0.28);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+    }
+
+    .encaixe-pill-urgente {
+        background: rgba(220, 38, 38, 0.1);
+        color: #dc2626;
+        border: 1px solid rgba(220, 38, 38, 0.28);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+    }
+
+    .encaixe-celular-link {
+        color: #15803d;
+        background: rgba(22, 163, 74, 0.08);
+        border: 1px solid rgba(22, 163, 74, 0.22);
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.15s ease;
+    }
+
+    .encaixe-celular-link:hover {
+        background: #16a34a;
+        color: #ffffff;
+        border-color: #16a34a;
+    }
+
+    .btn-agendar-encaixe {
+        background: #004aad;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-agendar-encaixe:hover {
+        background: #ff7a00;
+        color: #ffffff;
+    }
+
+    .btn-editar-encaixe {
+        background: rgba(0, 74, 173, 0.08);
+        color: #004aad;
+        border: 1px solid rgba(0, 74, 173, 0.22);
+        border-radius: 8px;
+        font-size: 12px;
+        padding: 5px 9px;
+        display: inline-flex;
+        align-items: center;
+        transition: all 0.2s ease;
+    }
+
+    .btn-editar-encaixe:hover {
+        background: #004aad;
+        color: #ffffff;
+    }
+
+    .btn-excluir-encaixe {
+        background: rgba(220, 38, 38, 0.08);
+        color: #dc2626;
+        border: 1px solid rgba(220, 38, 38, 0.25);
+        border-radius: 8px;
+        font-size: 12px;
+        padding: 6px 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    .btn-excluir-encaixe:hover {
+        background: #dc2626;
+        color: #ffffff;
+    }
+
+    .lista-encaixes-scroll {
+        max-height: 430px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+</style>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+    <!-- Cabeçalho -->
+    <div class="modal-encaixe-header">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left fs-5" style="color: #ff7a00;"></i>
+            <div>
+                <h5 class="mb-0 fw-bold">Gestão de encaixe</h5>
+                <small class="opacity-75">Pacientes aguardando encaixe na agenda</small>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <span class="modal-encaixe-badge">
+                {{ encaixes|length }} registro{{ encaixes|length|pluralize }}
+            </span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+    </div>
+
+    <div class="card-body p-4">
+        <div class="lista-encaixes-scroll d-flex flex-column gap-2" id="containerListaEncaixes">
+            {% for encaixe in encaixes %}
+                <div class="encaixe-item-card item-encaixe-row {% if encaixe.urgente %}urgente{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center gap-3">
+                        <div class="flex-grow-1">
+                            <!-- Linha 1: Nome, WhatsApp, Urgente e Disponibilidade -->
+                            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                                <strong class="text-dark" style="font-size: 14.5px;">
+                                    {{ encaixe.paciente }}
+                                </strong>
+
+                                {% if encaixe.paciente.celular %}
+                                    {% with ddi=encaixe.paciente.codigo_pais_celular.ddi|default:"55"|cut:"+" %}
+                                        <a href="https://wa.me/{{ ddi }}{{ encaixe.paciente.celular|cut:' '|cut:'-'|cut:'('|cut:')' }}"
+                                           target="_blank"
+                                           rel="noopener"
+                                           class="encaixe-celular-link"
+                                           title="Abrir conversa no WhatsApp">
+                                            <i class="fa-brands fa-whatsapp"></i>
+                                            <span>+{{ ddi }} {{ encaixe.paciente.celular }}</span>
+                                        </a>
+                                    {% endwith %}
+                                {% else %}
+                                    <span class="text-muted small">
+                                        <i class="fa-solid fa-phone-slash me-1"></i>Sem celular
+                                    </span>
+                                {% endif %}
+
+                                {% if encaixe.urgente %}
+                                    <span class="encaixe-pill-urgente">
+                                        <i class="fa-solid fa-bolt me-1"></i>Urgente
+                                    </span>
+                                {% endif %}
+
+                                {% if encaixe.qualquer_data %}
+                                    <span class="encaixe-pill-laranja">
+                                        <i class="fa-regular fa-calendar-check me-1"></i>Qualquer data
+                                    </span>
+                                {% elif encaixe.data_preferida %}
+                                    <span class="encaixe-pill-azul">
+                                        <i class="fa-regular fa-calendar me-1"></i>
+                                        {{ encaixe.data_preferida|date:"d/m/Y" }}
+                                    </span>
+                                {% endif %}
+
+                                {% if encaixe.turno_desejado %}
+                                    <span class="encaixe-pill-azul">
+                                        <i class="fa-regular fa-clock me-1"></i>
+                                        {{ encaixe.get_turno_desejado_display }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Linha 2: Dentista, Plano e Etiqueta -->
+                            <div class="text-muted small mb-1 d-flex align-items-center flex-wrap gap-2">
+                                <span>
+                                    <i class="fa-solid fa-user-doctor me-1" style="color: #004aad;"></i>
+                                    <strong>Dentista:</strong> {{ encaixe.dentista }}
+                                </span>
+
+                                {% if encaixe.plano %}
+                                    <span>• <strong>Plano:</strong> {{ encaixe.plano }}</span>
+                                {% endif %}
+
+                                {% if encaixe.etiqueta %}
+                                    <span class="badge rounded-pill"
+                                          style="background-color: {{ encaixe.etiqueta.cor|default:'#64748b' }}; font-size: 10.5px;">
+                                        {{ encaixe.etiqueta }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Linha 3: Observação -->
+                            {% if encaixe.observacao %}
+                                <p class="mb-0 text-secondary small">
+                                    <i class="fa-regular fa-comment-dots me-1"></i>
+                                    {{ encaixe.observacao }}
+                                </p>
+                            {% endif %}
+                        </div>
+                        <div class="flex-shrink-0">
+                            <button type="button"
+                                    class="btn-excluir-encaixe"
+                                    data-url="{% url 'delete_encaixe' encaixe.pk %}"
+                                    title="Excluir encaixe">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="text-center py-5 bg-light rounded-3 border">
+                    <i class="fa-regular fa-clock fs-2 text-muted mb-2"></i>
+                    <p class="fw-semibold text-dark mb-1">Nenhum encaixe na fila</p>
+                    <small class="text-muted">Clique em <strong>Novo Encaixe</strong> acima para adicionar um paciente.</small>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+<script>
+function filtrarListaEncaixes(termo) {
+    const filtro = (termo || '').toLowerCase().trim();
+    document.querySelectorAll('#containerListaEncaixes .item-encaixe-row').forEach(function (card) {
+        card.style.display = card.textContent.toLowerCase().includes(filtro) ? '' : 'none';
+    });
+}
+</script>

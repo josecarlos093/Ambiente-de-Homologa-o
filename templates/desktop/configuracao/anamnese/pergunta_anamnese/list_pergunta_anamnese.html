@@ -1,0 +1,457 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Perguntas da Anamnese{% endblock %}
+{% block content %}
+
+<style>
+    .custom-card {
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        overflow: hidden;
+    }
+
+    .btn-novo-registro,
+    .btn-voltar {
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        min-width: 160px;
+        height: 44px;
+        cursor: pointer;
+    }
+
+    .btn-novo-registro {
+        background: #004aad;
+        color: #ffffff;
+        border: none;
+        box-shadow: 0 4px 10px rgba(0, 74, 173, 0.2);
+    }
+
+    .btn-novo-registro:hover {
+        background: #ff7a00;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(255, 122, 0, 0.3);
+    }
+
+    .btn-voltar {
+        background: #ffffff;
+        color: #004aad;
+        border: 2px solid #004aad;
+    }
+
+    .btn-voltar:hover {
+        background: #ff7a00;
+        color: #ffffff;
+        border-color: #ff7a00;
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+
+    .hover-card {
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        border-color: rgba(0, 0, 0, 0.08) !important;
+    }
+    
+    .hover-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.07) !important;
+        border-color: rgba(0, 74, 173, 0.3) !important;
+    }
+
+    /* BARRA DE BUSCA */
+    .search-card-container {
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        padding: 4px 12px;
+        transition: all 0.2s ease;
+    }
+
+    .search-card-container:focus-within {
+        border-color: #004aad;
+        box-shadow: 0 0 0 0.25rem rgba(0, 74, 173, 0.12);
+    }
+
+    .search-card-container input {
+        border: none;
+        outline: none;
+        box-shadow: none !important;
+        font-size: 14px;
+        color: #1e293b;
+    }
+
+    /* BOTOES DE ACAO */
+    .btn-action-edit,
+    .btn-action-delete {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        padding: 0;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-action-edit {
+        background: #f1f5f9;
+        color: #004aad;
+    }
+
+    .btn-action-edit:hover {
+        background: #004aad;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 74, 173, 0.25);
+    }
+
+    .btn-action-delete {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+    }
+
+    .btn-action-delete:hover {
+        background: #ef4444;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+    }
+
+    .modal-content {
+        border: none;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .tooltip-inner {
+        text-align: center;
+        font-size: 12px;
+        padding: 4px 8px;
+    }
+
+    .style-letter-spacing {
+        letter-spacing: 0.5px;
+    }
+</style>
+
+<div class="container py-3">
+    <!-- Cabeçalho -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h1 class="h3 fw-bold text-dark mb-0">Perguntas da Anamnese</h1>
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-semibold">
+                    {{ perguntas|length }} cadastrada{% if perguntas|length != 1 %}s{% endif %}
+                </span>
+            </div>
+            <p class="text-muted small mb-0">Gerencie as perguntas cadastradas para os formulários de anamnese.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <!-- Botão Voltar para Anamnese -->
+            <a href="{% url 'list_anamnese' %}" class="btn-voltar">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Voltar</span>
+            </a>
+            <!-- Botão Criar Pergunta -->
+            <button type="button" class="btn-novo-registro btn-modal" data-url="{% url 'create_pergunta_anamnese' %}">
+                <i class="fa-solid fa-plus"></i>
+                <span>Criar Pergunta</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Barra de Filtro / Pesquisa -->
+    <div class="mb-4">
+        <div class="search-card-container d-flex align-items-center">
+            <i class="fa-solid fa-magnifying-glass text-muted me-2"></i>
+            <input type="text" id="filtroPergunta" class="form-control" placeholder="Buscar pergunta pelo nome..." autocomplete="off">
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    {% if perguntas %}
+        <!-- GRUPO 1: PERGUNTAS COM ALERTA ATIVO -->
+        {% with com_alerta=perguntas|dictsortreversed:"alerta" %}
+            {% if com_alerta %}
+                <div class="mb-4 secao-alerta">
+                    <small class="text-uppercase fw-bold text-muted d-block mb-3 style-letter-spacing">
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                        Perguntas com Alerta Configurado
+                    </small>
+
+                    <div class="row g-3">
+                        {% for pergunta in perguntas %}
+                            {% if pergunta.alerta %}
+                                <div class="col-12 col-md-6 d-flex align-items-stretch item-pergunta">
+                                    <div class="card w-100 border-0 custom-card hover-card p-3 d-flex flex-column justify-content-between">
+                                        
+                                        <!-- Topo: Pergunta -->
+                                        <div class="mb-3 flex-grow-1">
+                                            <label for="pergunta{{ pergunta.id }}" class="fw-semibold text-dark mb-0 lh-sm fs-6 d-block texto-pergunta" style="cursor: pointer;">
+                                                {{ pergunta.pergunta }}
+                                            </label>
+                                        </div>
+
+                                        <!-- Rodapé: Badges, Ações e Mensagem -->
+                                        <div class="pt-3 border-top border-light-subtle d-flex flex-column gap-2 mt-auto">
+                                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                                
+                                                <div class="d-flex flex-wrap align-items-center gap-1">
+                                                    <span class="badge bg-body-tertiary text-secondary border fw-normal d-inline-flex align-items-center gap-1">
+                                                        <i class="bi bi-card-text"></i>
+                                                        <span>{{ pergunta.get_tipo_resposta_display }}</span>
+                                                    </span>
+
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fw-medium d-inline-flex align-items-center gap-1">
+                                                        <i class="bi bi-exclamation-triangle"></i>
+                                                        <span>Com Alerta</span>
+                                                    </span>
+
+                                                    {% if pergunta.resposta_alerta == 'S' %}
+                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-medium d-inline-flex align-items-center gap-1">
+                                                            <i class="bi bi-exclamation-circle-fill"></i>
+                                                            <span>Alerta em: <strong>SIM</strong></span>
+                                                        </span>
+                                                    {% elif pergunta.resposta_alerta == 'N' %}
+                                                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-medium d-inline-flex align-items-center gap-1">
+                                                            <i class="bi bi-info-circle-fill"></i>
+                                                            <span>Alerta em: <strong>NÃO</strong></span>
+                                                        </span>
+                                                    {% endif %}
+                                                </div>
+
+                                                <!-- Ações -->
+                                                <div class="d-flex align-items-center gap-2 ms-auto">
+                                                    <button type="button" class="btn-action-edit btn-modal" 
+                                                            data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Editar" 
+                                                            data-url="{% url 'update_pergunta_anamnese' pergunta.pk %}"> 
+                                                        <i class="fa-solid fa-pen"></i>
+                                                    </button>
+                                                    <button type="button" class="btn-action-delete btn-modal" 
+                                                            data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Excluir" 
+                                                            data-url="{% url 'delete_pergunta_anamnese' pergunta.pk %}"> 
+                                                        <i class="fa-solid fa-trash-can"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {% if pergunta.mensagem_alerta %}
+                                                <div class="bg-danger-subtle bg-opacity-50 p-2 rounded-2 border border-danger-subtle mt-1">
+                                                    <small class="text-danger d-flex align-items-center gap-1 fw-medium lh-sm" style="font-size: 0.78rem;">
+                                                        <i class="bi bi-bell-fill flex-shrink-0"></i>
+                                                        <span>{{ pergunta.mensagem_alerta }}</span>
+                                                    </small>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- GRUPO 2: PERGUNTAS PADRÃO (SEM ALERTA) -->
+        <div class="secao-outras">
+            <small class="text-uppercase fw-bold text-muted d-block mb-3 style-letter-spacing">
+                <i class="bi bi-list-task me-1"></i>
+                Outras Perguntas
+            </small>
+
+            <div class="row g-3">
+                {% for pergunta in perguntas %}
+                    {% if not pergunta.alerta %}
+                        <div class="col-12 col-md-6 d-flex align-items-stretch item-pergunta">
+                            <div class="card w-100 border-0 custom-card hover-card p-3 d-flex flex-column justify-content-between">
+                                
+                                <!-- Topo: Pergunta -->
+                                <div class="mb-3 flex-grow-1">
+                                    <label for="pergunta{{ pergunta.id }}" class="fw-semibold text-dark mb-0 lh-sm fs-6 d-block texto-pergunta" style="cursor: pointer;">
+                                        {{ pergunta.pergunta }}
+                                    </label>
+                                </div>
+
+                                <!-- Rodapé: Badges e Ações -->
+                                <div class="pt-3 border-top border-light-subtle d-flex flex-column gap-2 mt-auto">
+                                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                        
+                                        <div class="d-flex flex-wrap align-items-center gap-1">
+                                            <span class="badge bg-body-tertiary text-secondary border fw-normal d-inline-flex align-items-center gap-1">
+                                                <i class="bi bi-card-text"></i>
+                                                <span>{{ pergunta.get_tipo_resposta_display }}</span>
+                                            </span>
+                                        </div>
+
+                                        <!-- Ações -->
+                                        <div class="d-flex align-items-center gap-2 ms-auto">
+                                            <button type="button" class="btn-action-edit btn-modal" 
+                                                    data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Editar" 
+                                                    data-url="{% url 'update_pergunta_anamnese' pergunta.pk %}"> 
+                                                <i class="fa-solid fa-pen"></i>
+                                            </button>
+                                            <button type="button" class="btn-action-delete btn-modal" 
+                                                    data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Excluir" 
+                                                    data-url="{% url 'delete_pergunta_anamnese' pergunta.pk %}"> 
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Mensagem de Nenhuma Pergunta Encontrada no Filtro -->
+        <div id="semResultadosFiltro" class="card border-0 shadow-sm custom-card p-5 text-center mt-3" style="display: none;">
+            <div class="py-2 text-center">
+                <i class="fa-solid fa-magnifying-glass fs-1 text-muted mb-3"></i>
+                <h6 class="fw-bold text-dark mb-1">Nenhuma pergunta encontrada</h6>
+                <p class="text-muted fw-medium mb-0">Nenhum resultado corresponde ao termo pesquisado.</p>
+            </div>
+        </div>
+    {% else %}
+        <!-- Estado Vazio -->
+        <div class="card border-0 shadow-sm custom-card p-5 text-center">
+            <div class="py-4 text-center">
+                <i class="fa-solid fa-folder-open fs-1 text-warning mb-3"></i>
+                <h6 class="fw-bold text-dark mb-1">Nenhuma pergunta encontrada</h6>
+                <p class="text-muted fw-medium mb-0">Cadastre a primeira pergunta clicando no botão acima.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+<!-- PRIMEIRO inclui o modal -->
+{% include "components/modal/modal_medio.html" %}
+
+<!-- DEPOIS vem o script -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* =========================================================
+       FILTRO / PESQUISA
+       ========================================================= */
+    const inputFiltro = document.getElementById('filtroPergunta');
+    if (inputFiltro) {
+        inputFiltro.addEventListener('input', function () {
+            const termo = this.value.toLowerCase().trim();
+            let totalVisiveis = 0;
+
+            document.querySelectorAll('.secao-alerta, .secao-outras').forEach(function (secao) {
+                let visiveis = 0;
+
+                secao.querySelectorAll('.item-pergunta').forEach(function (item) {
+                    const textoElemento = item.querySelector('.texto-pergunta');
+                    if (!textoElemento) return;
+
+                    const texto = textoElemento.textContent.toLowerCase().trim();
+                    if (texto.includes(termo)) {
+                        item.classList.remove('d-none');
+                        visiveis++;
+                        totalVisiveis++;
+                    } else {
+                        item.classList.add('d-none');
+                    }
+                });
+
+                if (termo !== '' && visiveis === 0) {
+                    secao.classList.add('d-none');
+                } else {
+                    secao.classList.remove('d-none');
+                }
+            });
+
+            const semResultados = document.getElementById('semResultadosFiltro');
+            if (semResultados) {
+                semResultados.style.display = (termo !== '' && totalVisiveis === 0) ? 'block' : 'none';
+            }
+        });
+    }
+
+    /* =========================================================
+       CAMPOS CONDICIONAIS DO FORMULÁRIO NO MODAL
+       ========================================================= */
+    function alternar(el, mostrar) {
+        if (!el) return;
+        el.style.display = mostrar ? 'block' : 'none';
+    }
+
+    function atualizarCamposModal() {
+        const tipo = document.getElementById('id_tipo_resposta');
+        if (!tipo) return;
+
+        const alerta = document.getElementById('id_alerta');
+        const grupoTexto = document.getElementById('grupo-texto');
+        const grupoAlerta = document.getElementById('grupo-alerta');
+        const grupoMensagem = document.getElementById('grupo-mensagem');
+        const grupoRespostaAlerta = document.getElementById('grupo-resposta-alerta');
+
+        // Esconde tudo inicialmente
+        alternar(grupoTexto, false);
+        alternar(grupoAlerta, false);
+        alternar(grupoMensagem, false);
+        alternar(grupoRespostaAlerta, false);
+
+        const valor = tipo.value.trim().toUpperCase();
+
+        // Verifica tanto pela sigla ('SNS') quanto pelo texto da opção caso o value seja diferente
+        const textoOpcao = tipo.options[tipo.selectedIndex]?.text.toUpperCase() || '';
+
+        if (valor === 'SNS' || (textoOpcao.includes('SIM') && !textoOpcao.includes('TEXTO'))) {
+            alternar(grupoAlerta, true);
+            if (alerta && alerta.checked) {
+                alternar(grupoMensagem, true);
+                alternar(grupoRespostaAlerta, true);
+            }
+        } else if (valor === 'SNST' || (textoOpcao.includes('SIM') && textoOpcao.includes('TEXTO'))) {
+            alternar(grupoTexto, true);
+            alternar(grupoAlerta, true);
+            if (alerta && alerta.checked) {
+                alternar(grupoMensagem, true);
+                alternar(grupoRespostaAlerta, true);
+            }
+        }
+    }
+
+    // Delegação global: funciona para qualquer formulário injetado via AJAX
+    document.addEventListener('change', function (event) {
+        if (event.target.id === 'id_tipo_resposta' || event.target.id === 'id_alerta') {
+            atualizarCamposModal();
+        }
+    });
+
+    // Observa quando o conteúdo do modal é inserido (para abrir já preenchido na Edição)
+    const modalGenerico = document.getElementById('modalGenerico');
+    if (modalGenerico) {
+        const observer = new MutationObserver(function () {
+            if (document.getElementById('id_tipo_resposta')) {
+                atualizarCamposModal();
+            }
+        });
+        observer.observe(modalGenerico, { childList: true, subtree: true });
+    }
+});
+</script>
+{% endblock %}

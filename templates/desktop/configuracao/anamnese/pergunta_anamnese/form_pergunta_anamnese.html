@@ -1,0 +1,293 @@
+<style>
+    .modal-form-header {
+        padding: 20px 24px 16px;
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    .avatar-icon-form {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(0, 74, 173, 0.08);
+        color: #004aad;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        box-shadow: inset 0 0 0 1px rgba(0, 74, 173, 0.12);
+    }
+
+    .btn-close-custom {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background-color: #f1f5f9;
+        opacity: 0.8;
+        transition: all 0.2s ease;
+    }
+
+    .btn-close-custom:hover {
+        opacity: 1;
+        background-color: #e2e8f0;
+    }
+
+    .form-label-custom {
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    .form-control-custom,
+    .form-select-custom {
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: #1e293b;
+        transition: all 0.2s ease;
+    }
+
+    .form-control-custom:focus,
+    .form-select-custom:focus {
+        border-color: #004aad;
+        box-shadow: 0 0 0 0.25rem rgba(0, 74, 173, 0.12);
+    }
+
+    .input-group-text-custom {
+        background-color: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-right: none;
+        border-radius: 10px 0 0 10px;
+        color: #64748b;
+    }
+
+    .input-group .form-control-custom,
+    .input-group .form-select-custom {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    .modal-footer-custom {
+        background: #f8fafc;
+        border-top: 1px solid #f1f5f9 !important;
+        padding: 14px 24px;
+    }
+
+    .btn-cancelar {
+        background: #ffffff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 20px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-cancelar:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-color: #94a3b8;
+    }
+
+    .btn-salvar {
+        background: #004aad;
+        color: #ffffff;
+        border: none;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 22px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-salvar:hover {
+        background: #ff7a00;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+    }
+
+    .card-alerta-box {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+    }
+</style>
+
+<!-- Header do Modal -->
+<div class="modal-header modal-form-header border-0">
+    <div class="d-flex align-items-center gap-3">
+        <div class="avatar-icon-form">
+            <i class="fa-solid {% if form.instance.pk %}fa-pen-to-square{% else %}fa-circle-question{% endif %}"></i>
+        </div>
+        <div>
+            <h5 class="modal-title fw-bold text-dark mb-0">
+                {% if form.instance.pk %}Editar Pergunta de Anamnese{% else %}Nova Pergunta de Anamnese{% endif %}
+            </h5>
+            <span class="text-muted small">
+                {% if form.instance.pk %}Atualize os dados da pergunta selecionada{% else %}Cadastre uma nova pergunta para os formulários{% endif %}
+            </span>
+        </div>
+    </div>
+    <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<!-- Formulário com Action Dinâmico -->
+<form method="post" action="{% if form.instance.pk %}{% url 'update_pergunta_anamnese' form.instance.pk %}{% else %}{% url 'create_pergunta_anamnese' %}{% endif %}">
+    {% csrf_token %}
+
+    <div class="modal-body p-4">
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger rounded-3 py-2 px-3 mb-3 small">
+                {% for error in form.non_field_errors %}
+                    <div><i class="fa-solid fa-circle-exclamation me-1"></i> {{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Campo: Pergunta -->
+        <div class="mb-3">
+            <label for="{{ form.pergunta.id_for_label }}" class="form-label-custom">
+                {{ form.pergunta.label }} <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+                <span class="input-group-text input-group-text-custom">
+                    <i class="fa-solid fa-heading"></i>
+                </span>
+                <input type="text" 
+                       name="{{ form.pergunta.name }}" 
+                       id="{{ form.pergunta.id_for_label }}" 
+                       class="form-control form-control-custom {% if form.pergunta.errors %}is-invalid{% endif %}" 
+                       value="{{ form.pergunta.value|default:'' }}" 
+                       placeholder="Ex: O paciente possui histórico de alergia alimentar?" 
+                       required>
+            </div>
+            {% for error in form.pergunta.errors %}
+                <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Campo: Tipo de Resposta -->
+        <div class="mb-3">
+            <label for="{{ form.tipo_resposta.id_for_label }}" class="form-label-custom">
+                {{ form.tipo_resposta.label }} <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+                <span class="input-group-text input-group-text-custom">
+                    <i class="fa-solid fa-list-check"></i>
+                </span>
+                <select name="{{ form.tipo_resposta.name }}" 
+                        id="id_tipo_resposta" 
+                        class="form-select form-select-custom {% if form.tipo_resposta.errors %}is-invalid{% endif %}" 
+                        required>
+                    {% for value, label in form.tipo_resposta.field.choices %}
+                        <option value="{{ value }}" {% if form.tipo_resposta.value == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% for error in form.tipo_resposta.errors %}
+                <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Campo: Texto Auxiliar -->
+        <div class="mb-3" id="grupo-texto" style="display:none;">
+            <label for="{{ form.texto_auxiliar.id_for_label }}" class="form-label-custom">
+                {{ form.texto_auxiliar.label }}
+            </label>
+            <div class="input-group">
+                <span class="input-group-text input-group-text-custom">
+                    <i class="fa-solid fa-align-left"></i>
+                </span>
+                <input type="text" 
+                       name="{{ form.texto_auxiliar.name }}" 
+                       id="{{ form.texto_auxiliar.id_for_label }}" 
+                       class="form-control form-control-custom {% if form.texto_auxiliar.errors %}is-invalid{% endif %}" 
+                       value="{{ form.texto_auxiliar.value|default:'' }}" 
+                       placeholder="Ex: Informe detalhes se necessário">
+            </div>
+            <small class="text-muted d-block mt-1">Informe o texto complementar para auxílio no preenchimento.</small>
+            {% for error in form.texto_auxiliar.errors %}
+                <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Switch / Box: Exibir Alerta -->
+        <div class="card-alerta-box mb-3" id="grupo-alerta" style="display:none;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <label for="id_alerta" class="form-check-label fw-semibold text-dark mb-0 d-block" style="cursor: pointer;">
+                        Exibir Alerta
+                    </label>
+                    <small class="text-muted">Exibe um aviso visual na ficha do paciente quando exigir atenção.</small>
+                </div>
+                <div class="form-check form-switch m-0 fs-4">
+                    <input class="form-check-input" type="checkbox" name="{{ form.alerta.name }}" id="id_alerta" {% if form.alerta.value %}checked{% endif %} style="cursor: pointer;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Campo: Resposta que Gera o Alerta -->
+        <div class="mb-3" id="grupo-resposta-alerta" style="display:none;">
+            <label for="{{ form.resposta_alerta.id_for_label }}" class="form-label-custom">
+                {{ form.resposta_alerta.label }}
+            </label>
+            <div class="input-group">
+                <span class="input-group-text input-group-text-custom">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </span>
+                <select name="{{ form.resposta_alerta.name }}" 
+                        id="{{ form.resposta_alerta.id_for_label }}" 
+                        class="form-select form-select-custom {% if form.resposta_alerta.errors %}is-invalid{% endif %}">
+                    {% for value, label in form.resposta_alerta.field.choices %}
+                        <option value="{{ value }}" {% if form.resposta_alerta.value == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% for error in form.resposta_alerta.errors %}
+                <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <!-- Campo: Mensagem do Alerta -->
+        <div class="mb-2" id="grupo-mensagem" style="display:none;">
+            <label for="{{ form.mensagem_alerta.id_for_label }}" class="form-label-custom">
+                {{ form.mensagem_alerta.label }}
+            </label>
+            <div class="input-group">
+                <span class="input-group-text input-group-text-custom">
+                    <i class="fa-solid fa-comment-dots"></i>
+                </span>
+                <input type="text" 
+                       name="{{ form.mensagem_alerta.name }}" 
+                       id="{{ form.mensagem_alerta.id_for_label }}" 
+                       class="form-control form-control-custom {% if form.mensagem_alerta.errors %}is-invalid{% endif %}" 
+                       value="{{ form.mensagem_alerta.value|default:'' }}" 
+                       placeholder="Ex: Paciente possui alergias gravíssimas!">
+            </div>
+            <small class="text-muted d-block mt-1">Mensagem que será mostrada em destaque quando a resposta disparar o alerta.</small>
+            {% for error in form.mensagem_alerta.errors %}
+                <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Rodapé do Modal -->
+    <div class="modal-footer modal-footer-custom border-0 d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">
+            Cancelar
+        </button>
+        <button type="submit" class="btn btn-salvar">
+            <i class="fa-solid {% if form.instance.pk %}fa-arrows-rotate{% else %}fa-floppy-disk{% endif %} me-1"></i>
+            {% if form.instance.pk %}Atualizar Pergunta{% else %}Salvar Pergunta{% endif %}
+        </button>
+    </div>
+</form>

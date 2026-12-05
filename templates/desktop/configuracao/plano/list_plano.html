@@ -1,0 +1,499 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Planos{% endblock %}
+{% block content %}
+
+<style>
+    .custom-card {
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        overflow: hidden;
+    }
+
+    .btn-novo-registro {
+        background: #004aad;
+        color: #ffffff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 10px rgba(0, 74, 173, 0.2);
+        cursor: pointer;
+    }
+
+    .btn-novo-registro:hover {
+        background: #ff7a00;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(255, 122, 0, 0.3);
+    }
+
+    .table thead th {
+        background: rgba(0, 74, 173, 0.04);
+        border-bottom: 1px solid #e2e8f0;
+        color: #004aad !important;
+    }
+
+    .table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(0, 74, 173, 0.02);
+    }
+
+    /* Estilização dos Botões de Ação */
+    .btn-action-view,
+    .btn-action-edit,
+    .btn-action-delete {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        padding: 0;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-action-view {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        padding: 0;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        background: rgba(255, 193, 7, 0.15);
+        color: #d39e00;
+        text-decoration: none;
+    }
+
+    .btn-action-view:hover {
+        background: #ffc107;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(255, 193, 7, 0.3);
+    }
+
+
+    .btn-action-edit {
+        background: #f1f5f9;
+        color: #004aad;
+    }
+
+    .btn-action-edit:hover {
+        background: #004aad;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 74, 173, 0.25);
+    }
+
+    .btn-action-delete {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+    }
+
+    .btn-action-delete:hover {
+        background: #ef4444;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+    }
+
+    .tooltip-inner {
+        text-align: center;
+        font-size: 12px;
+        padding: 4px 8px;
+    }
+
+    #specialties-nav-list .list-group-item.active,
+    #specialties-nav-list .list-group-item.active:hover,
+    #specialties-nav-list .list-group-item.active:focus {
+        color: #ffffff !important;
+    }
+
+    #specialties-nav-list .list-group-item:not(.active) {
+        color: #64748b !important;
+    }
+
+    #specialties-nav-list .list-group-item:not(.active):hover {
+        color: #334155 !important;
+    }
+
+</style>
+
+<div class="container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">Planos</h1>
+            <p class="text-muted small mb-0">Gerencie os planos de saúde ou convênios aceitos na clínica.</p>
+        </div>
+        <button type="button" class="btn-novo-registro btn-modalxl" data-url="{% url 'create_plano' %}" data-bs-toggle="modal" data-bs-target="#modalGenerico">
+            <i class="fa-solid fa-plus"></i>
+            <span>Novo Plano</span>
+        </button>
+    </div>
+    <div class="card border-0 shadow-sm custom-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4 py-3 text-uppercase text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 1px;">Nome do Plano</th>
+                            <th class="py-3 text-uppercase text-muted fw-bold text-end" style="font-size: 0.75rem; letter-spacing: 1px; padding-right: 2.50rem;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for plano in planos %}
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-semibold text-dark">{{ plano.nome }}</span>
+                                    {% if plano.padrao %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill fw-normal px-2">
+                                            Padrão
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="text-end pe-4 py-3">
+                                <div class="d-flex justify-content-end align-items-center gap-2">
+                                    <button type="button" class="btn-action-view btn-modalxl" data-url="{% url 'detail_plano' plano.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Visualizar">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn-action-edit btn-modalxl" data-url="{% url 'update_plano' plano.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Editar">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    {% if plano.padrao %}
+                                        <button type="button" class="btn btn-action-delete" disabled>
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    {% else %}
+                                        <button type="button" class="btn-action-delete btn-modalxl" data-url="{% url 'delete_plano' plano.pk %}" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Excluir">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" class="text-center py-5">
+                                <div class="py-4 text-center">
+                                    <i class="fa-solid fa-id-card fs-1 text-warning mb-3"></i>
+                                    <p class="text-muted fw-medium mb-0">Nenhum plano cadastrado ainda.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
+
+{% include "components/modal/modal_grande.html" %}
+<script>
+(function () {
+
+    let especialidadeSelecionada = 'todas';
+    let textoPesquisa = '';
+
+
+    // ==========================================================
+    // FILTRAR POR ESPECIALIDADE
+    // ==========================================================
+
+    window.filterSpecialty = function (slug, element) {
+
+        especialidadeSelecionada = slug;
+
+        const formulario = element.closest('form');
+
+        if (!formulario) {
+            return;
+        }
+
+
+        // Remove active
+        const botoes = formulario.querySelectorAll(
+            '#specialties-nav-list .list-group-item'
+        );
+
+        botoes.forEach(function (botao) {
+
+            botao.classList.remove(
+                'active',
+                'fw-semibold'
+            );
+
+        });
+
+
+        // Ativa botão
+        element.classList.add(
+            'active',
+            'fw-semibold'
+        );
+
+
+        // Atualiza título
+        const titulo = formulario.querySelector(
+            '#selected-category-title'
+        );
+
+        if (titulo) {
+
+            if (slug === 'todas') {
+
+                titulo.textContent =
+                    'Todos os Tratamentos';
+
+            } else {
+
+                titulo.textContent =
+                    element.textContent.trim();
+
+            }
+
+        }
+
+
+        aplicarFiltros(formulario);
+
+    };
+
+
+    // ==========================================================
+    // PESQUISA
+    // ==========================================================
+
+    document.addEventListener('input', function (event) {
+
+        if (event.target.id !== 'tratamento-search') {
+            return;
+        }
+
+
+        textoPesquisa =
+            event.target.value
+                .trim()
+                .toLowerCase();
+
+
+        const formulario =
+            event.target.closest('form');
+
+
+        if (!formulario) {
+            return;
+        }
+
+
+        aplicarFiltros(formulario);
+
+    });
+
+
+    // ==========================================================
+    // APLICA OS DOIS FILTROS
+    // ==========================================================
+
+    function aplicarFiltros(formulario) {
+
+        const tratamentos =
+            formulario.querySelectorAll(
+                '.treatment-item-block'
+            );
+
+
+        const pesquisa =
+            textoPesquisa
+                .trim()
+                .toLowerCase();
+
+
+        let quantidadeVisivel = 0;
+
+
+        tratamentos.forEach(function (tratamento) {
+
+
+            // ==============================================
+            // NOME DO TRATAMENTO
+            // ==============================================
+
+            const label =
+                tratamento.querySelector('label');
+
+
+            const nome =
+                label
+                    ? label.textContent
+                        .trim()
+                        .toLowerCase()
+                    : '';
+
+
+            // ==============================================
+            // ESPECIALIDADES
+            // ==============================================
+
+            const dataEspecialidades =
+                tratamento.getAttribute(
+                    'data-specialties'
+                ) || '';
+
+
+            const especialidades =
+                dataEspecialidades
+                    .split(',')
+                    .map(function (item) {
+
+                        return item
+                            .trim()
+                            .toLowerCase();
+
+                    })
+                    .filter(function (item) {
+
+                        return item !== '';
+
+                    });
+
+
+            // ==============================================
+            // VERIFICA ESPECIALIDADE
+            // ==============================================
+
+            let pertenceEspecialidade = true;
+
+
+            if (especialidadeSelecionada !== 'todas') {
+
+                pertenceEspecialidade =
+                    especialidades.indexOf(
+                        especialidadeSelecionada
+                    ) !== -1;
+
+            }
+
+
+            // ==============================================
+            // VERIFICA PESQUISA
+            // ==============================================
+
+            let correspondePesquisa = true;
+
+
+            if (pesquisa !== '') {
+
+                correspondePesquisa =
+                    nome.includes(pesquisa);
+
+            }
+
+
+            // ==============================================
+            // RESULTADO FINAL
+            // ==============================================
+
+            const mostrar =
+                pertenceEspecialidade &&
+                correspondePesquisa;
+
+
+            if (mostrar) {
+
+                tratamento.style.display = '';
+
+                quantidadeVisivel++;
+
+            } else {
+
+                tratamento.style.display = 'none';
+
+            }
+
+        });
+
+
+        // ==================================================
+        // ATUALIZA CONTADOR
+        // ==================================================
+
+        const contador =
+            formulario.querySelector(
+                '#tratamentos-count'
+            );
+
+
+        if (contador) {
+
+            contador.textContent =
+                quantidadeVisivel +
+                (
+                    quantidadeVisivel === 1
+                        ? ' disponível'
+                        : ' disponíveis'
+                );
+
+        }
+
+
+        // ==================================================
+        // MENSAGEM SEM RESULTADO
+        // ==================================================
+
+        const semResultado =
+            formulario.querySelector(
+                '#tratamentos-sem-resultado'
+            );
+
+
+        if (semResultado) {
+
+            if (quantidadeVisivel === 0) {
+
+                semResultado.style.display = 'block';
+
+            } else {
+
+                semResultado.style.display = 'none';
+
+            }
+
+        }
+
+    }
+
+
+})();
+</script>
+
+
+{% endblock %}

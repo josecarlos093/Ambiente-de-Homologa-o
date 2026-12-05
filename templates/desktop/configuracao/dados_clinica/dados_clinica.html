@@ -1,0 +1,311 @@
+{% extends 'base.html' %}
+{% block title %}Dados da Clínica{% endblock %}
+
+{% block content %}
+{% load static %}
+<style>
+
+/* Modernização do Card de Dados da Clínica */
+:root {
+  --primary-color: #004aad;
+  --primary-hover: #003380;
+  --accent-color: #ff7a00;
+  --border-color: #e2e8f0;
+  --bg-field: #f8fafc;
+}
+
+.section-box {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 74, 173, 0.05);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  padding: 30px;
+  transition: all 0.3s ease;
+}
+
+.section-box:hover {
+  box-shadow: 0 14px 38px rgba(0, 74, 173, 0.08);
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--primary-color);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -0.01em;
+}
+
+.section-title i {
+  background: rgba(0, 74, 173, 0.1);
+  color: var(--primary-color);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.form-label-custom {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: #64748b !important;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-label-custom i {
+  color: var(--primary-color) !important;
+  font-size: 0.9rem;
+}
+
+.display-field {
+  background: var(--bg-field);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: #1e293b;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s ease;
+}
+
+.display-field:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+}
+
+/* Container do Logo com Efeito de Destaque */
+.clinic-logo-wrapper {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 74, 173, 0.12), 0 0 0 2px rgba(0, 74, 173, 0.08);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  position: relative;
+  transition: transform 0.3s ease;
+}
+
+.clinic-logo-wrapper:hover {
+  transform: scale(1.03);
+}
+
+.clinic-logo-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.no-logo-box {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  margin: 0 auto;
+}
+
+/* Botão de Ação Aprimorado (Estilo Unificado) */
+.btn-primary-custom {
+  background: #004aad;
+  color: #ffffff;
+  border: none;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 9px 22px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.btn-primary-custom:hover {
+  background: #ff7a00;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+}
+
+@media (min-width: 992px) {
+  .border-end-lg {
+    border-right: 1px solid var(--border-color);
+  }
+}
+
+.btn-cancelar {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 20px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-cancelar:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+  border-color: #94a3b8;
+}
+</style>
+
+<div class="section-box my-3">
+  <div class="section-title">
+    Dados da Clínica
+  </div>
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-3 text-center border-end-lg pe-lg-4 d-flex flex-column align-items-center justify-content-center">
+      {% if clinica.logo %}
+        <div class="clinic-logo-wrapper">
+          <img src="{{ clinica.logo.url }}" alt="Logo da clínica">
+        </div>
+      {% else %}
+        <div class="no-logo-box">
+          <i class="bi bi-card-image fs-2 mb-1 text-muted"></i>
+          <span style="font-size: 0.75rem; font-weight: 600;">Sem logo</span>
+        </div>
+      {% endif %}
+    </div>
+    <div class="col-lg-9">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label-custom"><i class="bi bi-building"></i> Nome Razão Social</label>
+          <div class="display-field">
+            {{ clinica.nome|default:"" }}
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label-custom"><i class="bi bi-chat-left-text"></i> Nome para Comunicações</label>
+          <div class="display-field">
+            {{ clinica.nome_comunicacoes|default:"" }}
+          </div>
+        </div>
+        <div class="col-md-7">
+          <label class="form-label-custom"><i class="bi bi-person-badge"></i> Responsável</label>
+          <div class="display-field">
+            {{ clinica.responsavel|default:"" }}
+          </div>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label-custom"><i class="bi bi-card-heading"></i> CNPJ</label>
+          <div class="display-field">
+            {{ dados_formatados.cnpj|default:"" }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-4" style="border-color: var(--border-color); opacity: 0.6;">
+  
+  <div class="row g-3">
+    <div class="col-md-3">
+      <label class="form-label-custom"><i class="bi bi-clock"></i> Horário de Funcionamento</label>
+      <div class="display-field">
+        {% if clinica.horario_inicio and clinica.horario_fim %}
+          <span>{{ clinica.horario_inicio }} às {{ clinica.horario_fim }}</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-5">
+      <label class="form-label-custom"><i class="bi bi-envelope"></i> E-mail</label>
+      <div class="display-field">
+        {{ clinica.email|default:"" }}
+      </div>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label-custom"><i class="bi bi-telephone-fill"></i> Telefone</label>
+      <div class="display-field gap-2">
+        {{ dados_formatados.telefone }}
+      </div>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label-custom"><i class="bi bi-phone"></i> Celular</label>
+      <div class="display-field gap-2">
+        {{ dados_formatados.celular }}
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-4" style="border-color: var(--border-color); opacity: 0.6;">
+
+  <div class="row g-3">
+    <div class="col-md-3">
+      <label class="form-label-custom"><i class="bi bi-geo-alt"></i> CEP</label>
+      <div class="display-field">
+        {{ dados_formatados.cep|default:"" }}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label-custom"><i class="bi bi-signpost-split"></i> Rua</label>
+      <div class="display-field">
+        {{ clinica.rua|default:"" }}
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-custom"><i class="bi bi-hash"></i> Número</label>
+      <div class="display-field">
+        {{ clinica.numero|default:"" }}
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-custom"><i class="bi bi-plus-square"></i>Complemento</label>
+      <div class="display-field">
+        {{ clinica.complemento|default:"" }}
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-custom"><i class="bi bi-map"></i>Bairro</label>
+      <div class="display-field">
+        {{ clinica.bairro|default:"" }}
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-custom"><i class="bi bi-buildings"></i>Cidade</label>
+      <div class="display-field">{{ clinica.cidade|default:"" }}</div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label-custom"><i class="bi bi-flag"></i>Estado</label>
+      <div class="display-field">{{ clinica.get_estado_display|default:"Não informado" }}</div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-end align-items-center pt-4">
+    <a href="{% url 'configuracao' %}" class="btn-cancelar me-2">
+      Cancelar
+    </a>
+    <a href="{% url 'update_dados_clinica' %}" class="btn-primary-custom">
+      <i class="bi bi-pencil-square"></i> Editar Dados
+    </a>
+  </div>
+</div>
+
+{% endblock %}

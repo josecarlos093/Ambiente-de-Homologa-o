@@ -1,0 +1,55 @@
+
+{% if grupos_permissoes %}
+
+    {% for aplicativo, permissoes in grupos_permissoes.items %}
+
+        <div class="mb-4">
+
+            <h6 class="fw-bold text-primary mb-3">
+                {{ aplicativo }}
+            </h6>
+
+            <div class="row">
+
+                {% for permissao in permissoes %}
+
+                    <div class="col-md-6 mb-2">
+
+                        <div class="form-check">
+
+                            <input
+                                type="checkbox"
+                                class="form-check-input"
+                                name="permissoes"
+                                value="{{ permissao.id }}"
+                                id="permissao_{{ permissao.id }}"
+                            >
+
+                            <label
+                                class="form-check-label"
+                                for="permissao_{{ permissao.id }}"
+                            >
+                                {{ permissao.traducao }}
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <hr>
+
+    {% endfor %}
+
+{% else %}
+
+    <p class="text-muted mb-0">
+        Este grupo não possui permissões cadastradas.
+    </p>
+
+{% endif %}

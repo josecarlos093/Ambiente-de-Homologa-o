@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  :root {
+    --primary-color: #004aad;
+    --primary-hover: #003380;
+    --border-color: #e2e8f0;
+    --bg-field: #f8fafc;
+    --text-muted: #64748b;
+  }
+
+  .section-box {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 74, 173, 0.05);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    padding: 24px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    transition: all 0.3s ease;
+  }
+
+  @media (min-width: 768px) {
+    .section-box {
+      padding: 32px;
+    }
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    letter-spacing: -0.01em;
+  }
+
+  .form-label-custom {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .form-label-custom i {
+    color: var(--primary-color);
+    font-size: 0.9rem;
+  }
+
+  /* Estilização universal para inputs do Django */
+  .section-box input[type="text"],
+  .section-box input[type="email"],
+  .section-box input[type="time"],
+  .section-box input[type="number"],
+  .section-box select,
+  .section-box textarea {
+    width: 100%;
+    background-color: var(--bg-field);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #1e293b;
+    transition: all 0.2s ease;
+    outline: none;
+    height: 42px;
+    box-sizing: border-box;
+  }
+
+  .section-box input:focus,
+  .section-box select:focus,
+  .section-box textarea:focus {
+    background-color: #ffffff;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.1);
+  }
+
+  /* Container da Logo */
+  .logo-upload-container {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 2px dashed #cbd5e1;
+    background: var(--bg-field);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.25s ease;
+  }
+
+  .logo-upload-container:hover {
+    border-color: var(--primary-color);
+    background: #f1f5f9;
+  }
+
+  .logo-upload-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Estilização Customizada dos Botões */
+  .btn-cancelar {
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 9px 20px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-cancelar:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+    border-color: #94a3b8;
+  }
+
+  .btn-salvar {
+    background: #004aad;
+    color: #ffffff;
+    border: none;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 9px 22px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-salvar:hover {
+    background: #ff7a00;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+  }
+
+  @media (min-width: 992px) {
+    .border-end-lg {
+      border-right: 1px solid var(--border-color);
+    }
+  }
+</style>
+
+<form method="POST" action="{% url 'update_dados_clinica' %}" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="section-box my-4">
+    
+    <!-- Cabeçalho -->
+    <div class="section-title d-flex align-items-center gap-2 mb-4 pb-3 border-bottom">
+      <i class="bi bi-pencil-square fs-5"></i>
+      <span>Editar Dados da Clínica</span>
+    </div>
+
+    <!-- Identificação Principal -->
+    <div class="row g-3 align-items-center">
+      <div class="col-lg-3 text-center border-end-lg pe-lg-4 d-flex flex-column align-items-center justify-content-center">
+        <label class="form-label-custom mb-3">
+          <i class="bi bi-image"></i>
+          Logo da Clínica
+        </label>
+        
+        <label for="id_logo" class="logo-upload-container shadow-sm">
+          <div id="logo-preview" class="w-100 h-100 d-flex align-items-center justify-content-center">
+            {% if form.instance.logo %}
+              <img src="{{ form.instance.logo.url }}" alt="Logo da clínica" id="preview-img">
+            {% else %}
+              <div class="text-muted small d-flex flex-column align-items-center" id="placeholder-icon">
+                <i class="bi bi-cloud-arrow-up fs-3 mb-1"></i>
+                <span style="font-size: 0.75rem;">Enviar Logo</span>
+              </div>
+            {% endif %}
+          </div>
+        </label>
+        <input type="file" name="logo" id="id_logo" accept="image/*" class="d-none" onchange="previewImage(event)">
+        
+        {% if form.logo.errors %}
+          <div class="text-danger small mt-2">{{ form.logo.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-9">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label-custom">
+              <i class="bi bi-building"></i>
+              Nome Razão Social
+            </label>
+            {{ form.nome }}
+            {% if form.nome.errors %}
+              <div class="text-danger small mt-1">{{ form.nome.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label-custom">
+              <i class="bi bi-chat-left-text"></i>
+              Nome para Comunicações
+            </label>
+            {{ form.nome_comunicacoes }}
+            {% if form.nome_comunicacoes.errors %}
+              <div class="text-danger small mt-1">{{ form.nome_comunicacoes.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label-custom">
+              <i class="bi bi-person-badge"></i>
+              Responsável
+            </label>
+            {{ form.responsavel }}
+            {% if form.responsavel.errors %}
+              <div class="text-danger small mt-1">{{ form.responsavel.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label-custom">
+              <i class="bi bi-card-heading"></i>
+              CNPJ
+            </label>
+            {{ form.cnpj }}
+            {% if form.cnpj.errors %}
+              <div class="text-danger small mt-1">{{ form.cnpj.errors }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="my-4" style="color: var(--border-color); opacity: 0.6;">
+
+    <!-- Horários e Contato -->
+    <div class="row g-3">
+      <div class="col-6 col-sm-2 col-md-2">
+        <label class="form-label-custom">
+          <i class="bi bi-clock"></i>
+          Início
+        </label>
+        {{ form.horario_inicio }}
+      </div>
+
+      <div class="col-6 col-sm-2 col-md-2">
+        <label class="form-label-custom">
+          <i class="bi bi-clock-history"></i>
+          Fim
+        </label>
+        {{ form.horario_fim }}
+      </div>
+
+      <div class="col-4 col-md-4">
+        <label class="form-label-custom">
+          <i class="bi bi-envelope"></i>
+          E-mail
+        </label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-3 col-md-2">
+        <label class="form-label-custom">
+          <i class="bi bi-telephone"></i>
+          Telefone
+        </label>
+        {{ form.telefone }}
+        {% if form.telefone.errors %}
+          <div class="text-danger small mt-1">{{ form.telefone.errors }}</div>
+        {% endif %}
+      </div>
+      <div class="col-3 col-md-2">
+        <label class="form-label-custom">
+          <i class="bi bi-phone"></i>
+          Celular
+        </label>
+        {{ form.celular }}
+        {% if form.celular.errors %}
+          <div class="text-danger small mt-1">{{ form.celular.errors }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <hr class="my-4" style="color: var(--border-color); opacity: 0.6;">
+
+    <!-- Endereço Organizado e Alinhado -->
+    <div class="row g-3">
+      <!-- Linha 1: CEP, Rua, Número -->
+      <div class="col-12 col-md-3">
+        <label class="form-label-custom">
+          <i class="bi bi-geo-alt"></i>
+          CEP
+        </label>
+        {{ form.cep }}
+        {% if form.cep.errors %}
+          <div class="text-danger small mt-1">{{ form.cep.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label class="form-label-custom"><i class="bi bi-signpost-split"></i>Rua</label>
+        {{ form.rua }}
+        {% if form.rua.errors %}
+          <div class="text-danger small mt-1">{{ form.rua.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-md-3">
+        <label class="form-label-custom"><i class="bi bi-hash"></i>Número</label>
+        {{ form.numero }}
+        {% if form.numero.errors %}
+          <div class="text-danger small mt-1">{{ form.numero.errors }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Linha 2: Complemento, Bairro, Cidade, Estado -->
+      <div class="col-12 col-md-3">
+        <label class="form-label-custom"><i class="bi bi-plus-square"></i>Complemento</label>
+        {{ form.complemento }}
+      </div>
+
+      <div class="col-12 col-md-3">
+        <label class="form-label-custom"><i class="bi bi-map"></i>Bairro</label>
+        {{ form.bairro }}
+        {% if form.bairro.errors %}
+          <div class="text-danger small mt-1">{{ form.bairro.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-md-3">
+        <label class="form-label-custom"><i class="bi bi-buildings"></i>Cidade</label>
+        {{ form.cidade }}
+        {% if form.cidade.errors %}
+          <div class="text-danger small mt-1">{{ form.cidade.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-md-3">
+        <label class="form-label-custom"><i class="bi bi-flag"></i>Estado</label>
+        {{ form.estado|default:"não informado" }}
+        {% if form.estado.errors %}
+          <div class="text-danger small mt-1">{{ form.estado.errors }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Botões de Ação com Ícone -->
+      <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+      <button type="button" class="btn btn-cancelar" onclick="history.back()">
+        Cancelar
+      </button>
+      <button type="submit" class="btn btn-salvar">
+        <i class="fa-solid fa-arrows-rotate me-1"></i> Salvar Alterações
+      </button>
+    </div>
+  </div>
+</form>
+
+<script>
+  function previewImage(event) {
+    const input = event.target;
+    const container = document.getElementById('logo-preview');
+    
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        container.innerHTML = `<img src="${e.target.result}" alt="Logo preview">`;
+      }
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+</script>
+
+{% block extra_js %}
+  <script src="{% static 'js/components/pre-formatacao.js' %}"></script>
+{% endblock %}
+{% endblock %}

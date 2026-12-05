@@ -1,0 +1,523 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+{% block extra_css %}
+<style>
+  :root {
+    --primary-color: #0284c7;
+    --primary-hover: #0369a1;
+    --alert-color: #d97706;
+    --alert-bg: #fffbeeb0;
+    --alert-border: #fcd34d;
+    --bg-body: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --radius-lg: 16px;
+    --radius-md: 16px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05),
+                 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    --shadow-hover: 0 12px 20px -4px rgba(0, 0, 0, 0.1),
+                    0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Estrutura Principal */
+  .patient-page-wrapper {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 20px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", Roboto, sans-serif;
+    color: var(--text-main);
+  }
+
+  /* Card do Cabeçalho */
+  .patient-header {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .patient-info-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* Foto de Perfil */
+  .profile-pic-wrapper {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--border-color);
+    flex-shrink: 0;
+  }
+
+  .profile-pic-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .profile-pic-wrapper .default-icon {
+    font-size: 36px;
+    color: #94a3b8;
+  }
+
+  /* Detalhes do Paciente */
+  .patient-details {
+    flex: 1;
+    min-width: 250px;
+  }
+
+  .patient-details h2 {
+    margin: 0 0 8px 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .patient-name {
+    display: inline-block;
+  }
+
+  /* Badges / Etiquetas */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #f1f5f9;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+
+  .status-badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* Texto abaixo do nome */
+  .patient-subtext {
+    margin: 0;
+    display: flex;
+    gap: 16px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    flex-wrap: wrap;
+  }
+
+  .patient-subtext span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .patient-subtext i {
+    color: #94a3b8;
+  }
+
+  /* Botão Alertas (Antigo Editar Perfil) */
+  .btn-quick-alert {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--alert-bg);
+    border: 1px solid var(--alert-border);
+    color: var(--alert-color);
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .btn-quick-alert:hover {
+    background-color: #fef3c7;
+    border-color: #f59e0b;
+    color: #b45309;
+    transform: translateY(-1px);
+  }
+
+  /* Grid de Cards EXTREMAMENTE GRANDES */
+  .nav-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .nav-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 28px 20px;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-decoration: none;
+    color: var(--text-muted);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nav-card i {
+    font-size: 2.5rem;
+    color: #94a3b8;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .nav-card span {
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .nav-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
+    border-color: #cbd5e1;
+    color: var(--primary-color);
+  }
+
+  .nav-card:hover i {
+    color: var(--primary-color);
+    transform: scale(1.15);
+  }
+
+  /* Estado Ativo do Card */
+  .nav-card.ativo {
+    background-color: #f0f9ff;
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    box-shadow: 0 0 0 2px var(--primary-color), var(--shadow-sm);
+  }
+
+  .nav-card.ativo i {
+    color: var(--primary-color);
+  }
+
+  /* Conteúdo Dinâmico */
+  #conteudo-dinamico {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+    padding: 24px;
+    min-height: 300px;
+  }
+
+  /* =========================================================
+     ESTILOS DO MODAL DE ALERTAS (PADRÃO GLASSMORPHISM)
+     ========================================================= */
+  .custom-modal-content {
+    border: none;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12),
+                0 8px 10px -6px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+  }
+
+  .modal-icon-wrapper {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.14);
+    color: #d97706;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .alerta-card-item {
+    border-radius: 14px;
+    background: rgba(254, 252, 232, 0.65);
+    border: 1px solid rgba(252, 211, 77, 0.7);
+    border-left: 4px solid #f59e0b;
+    padding: 16px 18px;
+    transition: all 0.2s ease;
+  }
+
+  .alerta-card-item:hover {
+    background: #fffbeb;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08);
+    transform: translateY(-1px);
+  }
+
+  .alerta-card-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .btn-modal-fechar {
+    background: #f1f5f9;
+    color: #475569;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .btn-modal-fechar:hover {
+    background: #004aad;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0, 74, 173, 0.2);
+  }
+
+  .empty-alert-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 14px;
+  }
+
+  /* Responsividade */
+  @media (max-width: 640px) {
+    .patient-info-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .patient-details {
+      width: 100%;
+    }
+
+    .patient-details h2 {
+      align-items: center;
+    }
+
+    .btn-quick-alert {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .nav-cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .nav-card {
+      padding: 20px 12px;
+      min-height: 110px;
+    }
+
+    .nav-card i {
+      font-size: 2rem;
+    }
+  }
+</style>
+{% endblock %}
+
+<div class="patient-page-wrapper">
+    <!-- Cabeçalho com Informações do Paciente -->
+    <div class="patient-header">
+        <div class="patient-info-row">
+            <div class="profile-pic-wrapper">
+                {% if paciente.foto %}
+                    <img id="previewFoto" src="{{ paciente.foto.url }}" alt="Foto de {{ paciente.nome }}">
+                {% else %}
+                    <i class="fas fa-user default-icon"></i>
+                {% endif %}
+            </div>
+
+            <div class="patient-details">
+                <h2>
+                    <span class="patient-name">{{ paciente.nome }}</span>
+                    {% for etiqueta in paciente.etiquetas.all %}
+                        <span class="status-badge">
+                            <span class="dot" style="background-color: {{ etiqueta.cor }};"></span>
+                            {{ etiqueta.nome }}
+                        </span>
+                    {% endfor %}
+                </h2>
+
+                <p class="patient-subtext">
+                    <span><i class="fas fa-phone-alt"></i> {{ paciente.celular_formatado|default:"Não informado" }}</span>
+                    <span><i class="fas fa-id-card"></i> ID: {{ paciente.pk }}</span>
+                </p>
+            </div>
+
+            <button type="button"
+                    class="btn-quick-alert"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalAlertas">
+                <i class="fas fa-bell"></i>
+                <span>Alertas</span>
+                {% if total_alertas > 0 %}
+                    <span class="badge bg-danger rounded-pill ms-1">
+                        {{ total_alertas }}
+                    </span>
+                {% endif %}
+            </button>
+        </div>
+    </div>
+
+    <!-- Navegação em Cards Grandes -->
+    <div class="nav-cards-grid">
+        <a href="{% url 'detail_sobre_paciente' paciente.pk %}" class="nav-card">
+            <i class="fas fa-user-circle"></i>
+            <span>Sobre</span>
+        </a>
+
+        <a href="{% url 'list_orcamento' paciente.pk %}" class="nav-card">
+            <i class="fas fa-file-invoice-dollar"></i>
+            <span>Orçamentos</span>
+        </a>
+
+        <a href="{% url 'lista' paciente.pk %}" class="nav-card">
+            <i class="fas fa-notes-medical"></i>
+            <span>Anamnese</span>
+        </a>
+
+        <a href="{% url 'fotos_tratamentos' paciente.pk %}" class="nav-card">
+            <i class="fas fa-images"></i>
+            <span>Imagens</span>
+        </a>
+
+        <a href="{% url 'paciente_debitos' paciente.pk %}" class="nav-card">
+            <i class="fas fa-receipt"></i>
+            <span>Débitos</span>
+        </a>
+    </div>
+</div>
+
+<!-- MODAL DE ALERTAS ESTILIZADO -->
+<div class="modal fade"
+     id="modalAlertas"
+     tabindex="-1"
+     aria-labelledby="tituloAlertas"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content custom-modal-content">
+
+            <div class="modal-header border-bottom px-4 py-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icon-wrapper">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2 mb-0" id="tituloAlertas" style="font-size: 1.05rem;">
+                            <span>Alertas do paciente</span>
+                            {% if total_alertas > 0 %}
+                                <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle rounded-pill fw-semibold px-2 py-1" style="font-size: 0.75rem;">
+                                    {{ total_alertas }}
+                                </span>
+                            {% endif %}
+                        </h5>
+                        <p class="text-muted small mb-0">Atenções clínicas identificadas na anamnese</p>
+                    </div>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Fechar">
+                </button>
+            </div>
+
+            <div class="modal-body p-4">
+                {% if alertas %}
+                    <div class="d-flex flex-column gap-3">
+                        {% for alerta in alertas %}
+                            <div class="alerta-card-item">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="alerta-card-icon mt-1">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <span class="text-uppercase fw-bold d-block mb-1" style="font-size: 0.7rem; letter-spacing: 0.8px; color: #b45309;">
+                                            Alerta Clínico #{{ forloop.counter }}
+                                        </span>
+                                        <h6 class="fw-bold text-dark mb-1">
+                                            {{ alerta.pergunta.pergunta }}
+                                        </h6>
+                                        <p class="text-secondary small mb-0" style="line-height: 1.5;">
+                                            {{ alerta.mensagem }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <div class="empty-alert-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">
+                            Nenhum alerta ativo
+                        </h6>
+                        <p class="text-muted small mb-0 mx-auto" style="max-width: 340px;">
+                            Não existem alertas registrados nas anamneses mais recentes deste paciente.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="modal-footer border-top px-4 py-3">
+                <button type="button"
+                        class="btn-modal-fechar"
+                        data-bs-dismiss="modal">
+                    Fechar
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

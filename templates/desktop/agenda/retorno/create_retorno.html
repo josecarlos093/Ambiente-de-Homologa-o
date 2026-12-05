@@ -1,0 +1,166 @@
+<style>
+    .retorno-modal-form .form-control,
+    .retorno-modal-form .form-select {
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        color: #1e293b;
+        font-size: 13.5px;
+        padding: 8px 12px;
+        transition: all 0.2s ease;
+    }
+
+    .retorno-modal-form .form-control:focus,
+    .retorno-modal-form .form-select:focus {
+        border-color: #004aad;
+        box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.14);
+        outline: none;
+    }
+
+    .retorno-modal-form .input-group .input-group-text {
+        border-radius: 10px 0 0 10px;
+        border: 1px solid #cbd5e1;
+        border-right: none;
+        background-color: #ffffff;
+    }
+
+    .retorno-modal-form .input-group .form-select {
+        border-radius: 0 10px 10px 0;
+    }
+
+    .retorno-prazo-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px;
+    }
+</style>
+
+<div class="modal-header border-bottom bg-light px-4 py-3" style="border-radius: 16px 16px 0 0;">
+    <div class="d-flex align-items-center gap-2">
+        <div class="d-inline-flex align-items-center justify-content-center"
+             style="width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 122, 0, 0.12); color: #ff7a00;">
+            <i class="fa-solid fa-bell"></i>
+        </div>
+        <div>
+            <h5 class="modal-title fw-bold text-dark mb-0" style="font-size: 16px;">
+                {% if form.instance.pk %}Editar alerta de retorno{% else %}Novo alerta de retorno{% endif %}
+            </h5>
+            <small class="text-muted" style="font-size: 12px;">Preencha os dados para agendar o lembrete de retorno</small>
+        </div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+</div>
+
+<form method="post"
+      action="{% if form.instance.pk %}{% url 'update_retorno' form.instance.pk %}{% else %}{% url 'create_retorno' %}{% endif %}"
+      class="retorno-modal-form form-modal-ajax">
+    {% csrf_token %}
+
+    <div class="modal-body p-4">
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="row g-3">
+            <!-- 1. Paciente -->
+            <div class="col-md-6">
+                <label for="{{ form.paciente.id_for_label }}" class="form-label fw-semibold text-dark small mb-1">
+                    Paciente <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fa-solid fa-user" style="color: #004aad;"></i>
+                    </span>
+                    {{ form.paciente }}
+                </div>
+                {% if form.paciente.errors %}
+                    <div class="text-danger small mt-1">{{ form.paciente.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- 2. Dentista -->
+            <div class="col-md-6">
+                <label for="{{ form.dentista.id_for_label }}" class="form-label fw-semibold text-dark small mb-1">
+                    Dentista <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fa-solid fa-user-doctor" style="color: #ff7a00;"></i>
+                    </span>
+                    {{ form.dentista }}
+                </div>
+                {% if form.dentista.errors %}
+                    <div class="text-danger small mt-1">{{ form.dentista.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- 4, 5 e 6. Tipo de Retorno + Campos Condicionais -->
+            <div class="col-12">
+                <div class="retorno-prazo-box">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.tipo_retorno.id_for_label }}" class="form-label fw-semibold text-dark small mb-1">
+                                Tipo de retorno <span class="text-danger">*</span>
+                            </label>
+                            {{ form.tipo_retorno }}
+                            {% if form.tipo_retorno.errors %}
+                                <div class="text-danger small mt-1">{{ form.tipo_retorno.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Só aparece quando Tipo de retorno = Outro (meses) -->
+                        <div class="col-md-6 {% if not form.meses.errors and form.tipo_retorno.value != 'om' %}d-none{% endif %}" id="campoMesesModal">
+                            <label for="{{ form.meses.id_for_label }}" class="form-label fw-semibold text-dark small mb-1">
+                                Quantidade de meses <span class="text-danger">*</span>
+                            </label>
+                            {{ form.meses }}
+                            {% if form.meses.errors %}
+                                <div class="text-danger small mt-1">{{ form.meses.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Só aparece quando Tipo de retorno = Data específica -->
+                        <div class="col-md-6 {% if not form.data_especifica.errors and form.tipo_retorno.value != 'dt' %}d-none{% endif %}" id="campoDataModal">
+                            <label for="{{ form.data_especifica.id_for_label }}" class="form-label fw-semibold text-dark small mb-1">
+                                Data específica <span class="text-danger">*</span>
+                            </label>
+                            {{ form.data_especifica }}
+                            {% if form.data_especifica.errors %}
+                                <div class="text-danger small mt-1">{{ form.data_especifica.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. Motivo do Retorno -->
+            <div class="col-12">
+                <label for="{{ form.motivo_retorno.id_for_label }}" class="form-label fw-semibold text-dark small mb-1">
+                    Motivo do retorno
+                </label>
+                {{ form.motivo_retorno }}
+                {% if form.motivo_retorno.errors %}
+                    <div class="text-danger small mt-1">{{ form.motivo_retorno.errors.0 }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer border-top bg-light px-4 py-3 d-flex justify-content-end gap-2" style="border-radius: 0 0 16px 16px;">
+        <button type="button"
+                class="btn-hoje-agenda"
+                data-bs-dismiss="modal">
+            Cancelar
+        </button>
+
+        <button type="submit" class="btn-novo-registro">
+            <i class="fa-solid fa-check"></i>
+            <span>Salvar retorno</span>
+        </button>
+    </div>
+</form>
+{% include "components/modal/modal_medio.html" %}

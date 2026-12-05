@@ -1,0 +1,304 @@
+{% load static %}
+
+<div class="modal fade" id="modalMedio" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" id="conteudoModalGenerico"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.btn-modal').forEach(button => {
+        button.addEventListener('click', () => {
+            const url = button.dataset.url;
+            const modalElement = document.getElementById('modalMedio');
+            const modalContent = modalElement.querySelector('.modal-content');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+            modal.show();
+
+            modalContent.innerHTML = `
+                <div class="modal-body text-center p-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <div class="mt-3">Carregando...</div>
+                </div>
+            `;
+
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'text/html',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(async response => {
+                const contentType = response.headers.get('content-type');
+
+                if (contentType && contentType.includes('application/json')) {
+                    const data = await response.json();
+
+                    if (data.redirecionar) {
+                        window.location.href = data.url;
+                        return null;
+                    }
+                }
+
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP: ${response.status}`);
+                }
+
+                return response.text();
+            })
+            .then(html => {
+                if (html === null) return;
+
+                modalContent.innerHTML = html;
+
+                const form = modalContent.querySelector('form');
+
+                if (!form) {
+                    console.error('Formulário não encontrado dentro do modal.');
+                    return;
+                }
+
+                form.addEventListener('submit', event => {
+                    event.preventDefault();
+                    enviarFormulario(form, modal, modalContent);
+                });
+            })
+            .catch(error => {
+                console.error('Erro ao carregar modal:', error);
+
+                modalContent.innerHTML = `
+                    <div class="modal-header">
+                        <h5 class="modal-title">Erro</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-danger mb-0">
+                            Ocorreu um erro ao carregar o formulário.
+                        </div>
+                    </div>
+                `;
+            });
+        });
+    });
+
+    function enviarFormulario(form, modal, modalContent) {
+        const botao = form.querySelector('button[type="submit"]');
+        let modalFechando = false;
+
+        limparErros(form);
+
+        if (botao) {
+            botao.disabled = true;
+            botao.dataset.textoOriginal = botao.innerHTML;
+            botao.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-1"></span>
+                Processando...
+            `;
+        }
+
+        const formData = new FormData(form);
+        const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]');
+
+        const headers = {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        };
+
+        if (csrfToken) {
+            headers['X-CSRFToken'] = csrfToken.value;
+        }
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers
+        })
+        .then(async response => {
+            let data;
+
+            try {
+                data = await response.json();
+            } catch {
+                throw {
+                    status: response.status,
+                    data: {
+                        sucesso: false,
+                        mensagem: 'O servidor retornou uma resposta inválida.'
+                    }
+                };
+            }
+
+            if (!response.ok) {
+                throw {
+                    status: response.status,
+                    data: data
+                };
+            }
+
+            return data;
+        })
+        .then(data => {
+            if (data.redirecionar && data.url) {
+                modalFechando = true;
+                modal.hide();
+                window.location.href = data.url;
+                return;
+            }
+
+            if (data.sucesso === false) {
+                if (data.fechar_modal && data.redirecionar) {
+                    modalFechando = true;
+                    modal.hide();
+
+                    setTimeout(() => {
+                        window.location.href = data.url;
+                    }, 300);
+
+                    return;
+                }
+
+                if (data.mensagem) {
+                    mostrarMensagemErro(form, data.mensagem);
+                }
+
+                if (data.erros) {
+                    mostrarErrosCampos(form, data.erros);
+                }
+
+                return;
+            }
+
+            modalFechando = true;
+
+            mostrarMensagemSucesso(
+                data.mensagem || 'Operação realizada com sucesso.'
+            );
+
+            modal.hide();
+
+            setTimeout(() => {
+                window.location.reload();
+            }, 300);
+        })
+        .catch(error => {
+            console.error('Erro ao salvar formulário:', error);
+
+            if (modalFechando) return;
+
+            modal.show();
+
+            const data = error.data || {};
+
+            if (data.redirecionar && data.url) {
+                modalFechando = true;
+                window.location.href = data.url;
+                return;
+            }
+
+            if (data.mensagem) {
+                mostrarMensagemErro(form, data.mensagem);
+            }
+
+            if (data.erros) {
+                mostrarErrosCampos(form, data.erros);
+            }
+
+            if (data.errors) {
+                mostrarErrosCampos(form, data.errors);
+            }
+
+            if (!data.mensagem && !data.erros && !data.errors) {
+                mostrarMensagemErro(
+                    form,
+                    'Não foi possível processar os dados. Verifique as informações e tente novamente.'
+                );
+            }
+        })
+        .finally(() => {
+            if (modalFechando) return;
+
+            if (botao && document.body.contains(botao)) {
+                botao.disabled = false;
+                botao.innerHTML = botao.dataset.textoOriginal || 'Confirmar';
+            }
+        });
+    }
+
+    function mostrarErrosCampos(form, erros) {
+        Object.entries(erros).forEach(([campo, mensagens]) => {
+            if (!Array.isArray(mensagens)) {
+                mensagens = [String(mensagens)];
+            }
+
+            if (campo === '__all__') {
+                mostrarMensagemErro(form, mensagens.join(' '));
+                return;
+            }
+
+            const input = form.querySelector(`[name="${campo}"]`);
+
+            if (!input) {
+                mostrarMensagemErro(form, mensagens.join(' '));
+                return;
+            }
+
+            input.classList.add('is-invalid');
+
+            let feedback = input.parentElement.querySelector('.invalid-feedback');
+
+            if (!feedback) {
+                feedback = document.createElement('div');
+                feedback.classList.add('invalid-feedback');
+                input.parentElement.appendChild(feedback);
+            }
+
+            feedback.textContent = mensagens.join(' ');
+        });
+    }
+
+    function mostrarMensagemErro(form, mensagem) {
+        let alert = form.querySelector('.alert-danger');
+
+        if (!alert) {
+            alert = document.createElement('div');
+            alert.classList.add('alert', 'alert-danger', 'mb-3');
+            form.prepend(alert);
+        }
+
+        alert.textContent = mensagem;
+        alert.classList.remove('d-none');
+
+        alert.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest'
+        });
+    }
+
+    function mostrarMensagemSucesso(mensagem) {
+        console.log('SUCESSO:', mensagem);
+    }
+
+    function limparErros(form) {
+        form.querySelectorAll('.is-invalid').forEach(input => {
+            input.classList.remove('is-invalid');
+        });
+
+        form.querySelectorAll('.invalid-feedback').forEach(feedback => {
+            feedback.textContent = '';
+        });
+
+        form.querySelectorAll('.alert-danger').forEach(alert => {
+            alert.remove();
+        });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => {
+        new bootstrap.Tooltip(element);
+    });
+});
+</script>

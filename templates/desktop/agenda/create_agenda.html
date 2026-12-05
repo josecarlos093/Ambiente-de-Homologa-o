@@ -1,0 +1,751 @@
+{% load l10n %}
+
+<style>
+    .modal-form-header {
+        padding: 20px 24px 16px;
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    .avatar-icon-agenda {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(0, 74, 173, 0.08);
+        color: #004aad;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        box-shadow: inset 0 0 0 1px rgba(0, 74, 173, 0.14);
+        transition: all 0.2s ease;
+    }
+
+    .avatar-icon-agenda.modo-compromisso {
+        background: rgba(255, 122, 0, 0.12);
+        color: #ff7a00;
+        box-shadow: inset 0 0 0 1px rgba(255, 122, 0, 0.25);
+    }
+
+    .btn-close-custom {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background-color: #f1f5f9;
+        opacity: 0.8;
+        transition: all 0.2s ease;
+    }
+
+    .btn-close-custom:hover {
+        opacity: 1;
+        background-color: #e2e8f0;
+    }
+
+    .seletor-tipo-barra {
+        display: flex;
+        gap: 10px;
+        padding: 14px 24px;
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .btn-tipo-agendamento {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        border: 1px solid #cbd5e1;
+        background-color: #ffffff;
+        color: #475569;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-tipo-agendamento:hover {
+        border-color: #94a3b8;
+        color: #1e293b;
+    }
+
+    .btn-tipo-agendamento.ativo-consulta {
+        background-color: #004aad;
+        border-color: #004aad;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 74, 173, 0.2);
+    }
+
+    .btn-tipo-agendamento.ativo-compromisso {
+        background-color: #ff7a00;
+        border-color: #ff7a00;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(255, 122, 0, 0.25);
+    }
+
+    .form-label-custom {
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    .form-control-custom,
+    .form-select-custom,
+    .retorno-card-box select,
+    .retorno-card-box input[type="number"],
+    .retorno-card-box input[type="date"],
+    .retorno-card-box textarea,
+    #blocoFormCompromisso .form-control,
+    #blocoFormCompromisso select {
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: #1e293b;
+        background-color: #ffffff;
+        width: 100%;
+        transition: all 0.2s ease;
+    }
+
+    .form-control-custom:focus,
+    .form-select-custom:focus,
+    .retorno-card-box select:focus,
+    .retorno-card-box input:focus,
+    .retorno-card-box textarea:focus,
+    #blocoFormCompromisso .form-control:focus,
+    #blocoFormCompromisso select:focus {
+        border-color: #004aad;
+        box-shadow: 0 0 0 0.25rem rgba(0, 74, 173, 0.12);
+        outline: none;
+    }
+
+    .input-group-text-custom {
+        background-color: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-right: none;
+        border-radius: 10px 0 0 10px;
+        color: #64748b;
+    }
+
+    .input-group .form-control-custom,
+    .input-group .form-select-custom,
+    .input-group .form-control {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    .contador-caracteres {
+        display: block;
+        text-align: right;
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 4px;
+    }
+
+    .retorno-card-box {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 14px 18px;
+        transition: all 0.25s ease;
+    }
+
+    .retorno-card-box.ativo {
+        background: linear-gradient(180deg, rgba(0, 74, 173, 0.03) 0%, #f8fafc 100%);
+        border: 1px solid rgba(0, 74, 173, 0.25);
+        box-shadow: 0 4px 14px rgba(0, 74, 173, 0.05);
+    }
+
+    .retorno-icon-badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: rgba(255, 122, 0, 0.12);
+        color: #ff7a00;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .retorno-switch .form-check-input {
+        width: 2.6em;
+        height: 1.35em;
+        cursor: pointer;
+        border-color: #cbd5e1;
+    }
+
+    .retorno-switch .form-check-input:checked {
+        background-color: #004aad;
+        border-color: #004aad;
+    }
+
+    .retorno-campos-grid {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .modal-footer-custom {
+        background: #f8fafc;
+        border-top: 1px solid #f1f5f9 !important;
+        padding: 14px 24px;
+    }
+
+    .btn-cancelar {
+        background: #ffffff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 20px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-cancelar:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-color: #94a3b8;
+    }
+
+    .btn-salvar {
+        background: #004aad;
+        color: #ffffff;
+        border: none;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 22px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-salvar:hover {
+        background: #ff7a00;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+    }
+</style>
+
+<!-- Header do Modal -->
+<div class="modal-header modal-form-header border-0">
+    <div class="d-flex align-items-center gap-3">
+        <div class="avatar-icon-agenda {% if compromisso_form.errors %}modo-compromisso{% endif %}" id="headerIconAgenda">
+            <i class="fa-solid {% if compromisso_form.errors %}fa-briefcase{% elif form.instance.pk %}fa-calendar-check{% else %}fa-calendar-plus{% endif %}" id="headerIconTag"></i>
+        </div>
+        <div>
+            <h5 class="modal-title fw-bold text-dark mb-0" id="headerTituloAgenda">
+                {% if form.instance.pk %}Editar Agendamento{% else %}Novo Agendamento{% endif %}
+            </h5>
+            <span class="text-muted small" id="headerSubtituloAgenda">
+                Selecione abaixo entre Consulta ou Compromisso
+            </span>
+        </div>
+    </div>
+    <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Fechar"></button>
+</div>
+
+<!-- BOTÕES EM CIMA: CONSULTA E COMPROMISSO -->
+<div class="seletor-tipo-barra">
+    <button type="button"
+            id="btnAbaConsulta"
+            class="btn-tipo-agendamento {% if not compromisso_form.errors %}ativo-consulta{% endif %}"
+            onclick="
+                document.getElementById('blocoFormConsulta').classList.remove('d-none');
+                document.getElementById('blocoFormCompromisso').classList.add('d-none');
+                this.classList.add('ativo-consulta');
+                document.getElementById('btnAbaCompromisso').classList.remove('ativo-compromisso');
+                document.getElementById('headerIconAgenda').classList.remove('modo-compromisso');
+                document.getElementById('headerIconTag').className = 'fa-solid fa-calendar-plus';
+                document.getElementById('headerSubtituloAgenda').textContent = 'Agendar nova consulta na grade do profissional';
+            ">
+        <i class="fa-solid fa-stethoscope"></i> Consulta
+    </button>
+
+    <button type="button"
+            id="btnAbaCompromisso"
+            class="btn-tipo-agendamento {% if compromisso_form.errors %}ativo-compromisso{% endif %}"
+            onclick="
+                document.getElementById('blocoFormCompromisso').classList.remove('d-none');
+                document.getElementById('blocoFormConsulta').classList.add('d-none');
+                this.classList.add('ativo-compromisso');
+                document.getElementById('btnAbaConsulta').classList.remove('ativo-consulta');
+                document.getElementById('headerIconAgenda').classList.add('modo-compromisso');
+                document.getElementById('headerIconTag').className = 'fa-solid fa-briefcase';
+                document.getElementById('headerSubtituloAgenda').textContent = 'Bloquear horário para reunião, evento ou compromisso';
+            ">
+        <i class="fa-solid fa-briefcase"></i> Compromisso
+    </button>
+</div>
+
+<!-- =========================================================
+     BLOCO 1: FORMULÁRIO DE CONSULTA (CreateAgendamentoView)
+========================================================= -->
+<div id="blocoFormConsulta" class="{% if compromisso_form.errors %}d-none{% endif %}">
+    <form method="post"
+          action="{% if form.instance.pk %}{% url 'create_agenda' form.instance.pk %}{% else %}{% url 'create_agenda' %}{% endif %}">
+        {% csrf_token %}
+
+        <div class="modal-body p-4">
+
+            {% if form.non_field_errors or retorno_form.non_field_errors %}
+                <div class="alert alert-danger rounded-3 py-2 px-3 mb-3 small">
+                    {% for error in form.non_field_errors %}
+                        <div><i class="fa-solid fa-circle-exclamation me-1"></i> {{ error }}</div>
+                    {% endfor %}
+                    {% for error in retorno_form.non_field_errors %}
+                        <div><i class="fa-solid fa-circle-exclamation me-1"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Paciente e Dentista -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label for="{{ form.paciente.id_for_label }}" class="form-label-custom">
+                        Paciente <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text input-group-text-custom">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <select name="{{ form.paciente.name }}"
+                                id="{{ form.paciente.id_for_label }}"
+                                class="form-select form-select-custom {% if form.paciente.errors %}is-invalid{% endif %}"
+                                required>
+                            {% for val, label in form.paciente.field.choices %}
+                                <option value="{{ val }}" {% if val|stringformat:"s" == form.paciente.value|stringformat:"s" %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% for error in form.paciente.errors %}
+                        <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                    <label for="{{ form.dentista.id_for_label }}" class="form-label-custom">
+                        Dentista <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text input-group-text-custom">
+                            <i class="fa-solid fa-user-doctor"></i>
+                        </span>
+                        <select name="{{ form.dentista.name }}"
+                                id="{{ form.dentista.id_for_label }}"
+                                class="form-select form-select-custom {% if form.dentista.errors %}is-invalid{% endif %}"
+                                required>
+                            {% for val, label in form.dentista.field.choices %}
+                                <option value="{{ val }}" {% if val|stringformat:"s" == form.dentista.value|stringformat:"s" %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% for error in form.dentista.errors %}
+                        <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Data, Horário de Início e Duração -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label for="{{ form.data.id_for_label }}" class="form-label-custom">
+                        Data <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text input-group-text-custom">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </span>
+                        <input type="date"
+                               name="{{ form.data.name }}"
+                               id="{{ form.data.id_for_label }}"
+                               class="form-control form-control-custom {% if form.data.errors %}is-invalid{% endif %}"
+                               value="{{ form.data.value|date:'Y-m-d'|default:form.data.value|default:'' }}"
+                               required>
+                    </div>
+                    {% for error in form.data.errors %}
+                        <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-4">
+                    <label for="{{ form.horario_inicio.id_for_label }}" class="form-label-custom">
+                        Início <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text input-group-text-custom">
+                            <i class="fa-regular fa-clock"></i>
+                        </span>
+                        <input type="time"
+                               name="{{ form.horario_inicio.name }}"
+                               id="{{ form.horario_inicio.id_for_label }}"
+                               class="form-control form-control-custom {% if form.horario_inicio.errors %}is-invalid{% endif %}"
+                               value="{{ form.horario_inicio.value|time:'H:i'|default:form.horario_inicio.value|default:'' }}"
+                               oninput="calcularHorarioTerminoAgenda()"
+                               required>
+                    </div>
+                    {% for error in form.horario_inicio.errors %}
+                        <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-4">
+                    <label for="{{ form.duracao_minutos.id_for_label }}" class="form-label-custom">
+                        Duração (min) <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text input-group-text-custom">
+                            <i class="fa-solid fa-hourglass-half"></i>
+                        </span>
+                        <input type="number"
+                               min="5"
+                               step="5"
+                               name="{{ form.duracao_minutos.name }}"
+                               id="{{ form.duracao_minutos.id_for_label }}"
+                               class="form-control form-control-custom {% if form.duracao_minutos.errors %}is-invalid{% endif %}"
+                               value="{{ form.duracao_minutos.value|default:'20' }}"
+                               oninput="calcularHorarioTerminoAgenda()"
+                               required>
+                    </div>
+                    {% for error in form.duracao_minutos.errors %}
+                        <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Observações -->
+            <div class="mb-3">
+                <label for="{{ form.observacoes.id_for_label }}" class="form-label-custom">
+                    Observações <span class="text-muted fw-normal">(opcional)</span>
+                </label>
+                <textarea name="{{ form.observacoes.name }}"
+                          id="{{ form.observacoes.id_for_label }}"
+                          maxlength="500"
+                          rows="2"
+                          class="form-control form-control-custom {% if form.observacoes.errors %}is-invalid{% endif %}"
+                          placeholder="Procedimento previsto, queixa principal ou observações..."
+                          oninput="document.getElementById('contador-obs-agenda').textContent = this.value.length + ' / 500'">{{ form.observacoes.value|default:'' }}</textarea>
+                <span class="contador-caracteres" id="contador-obs-agenda">
+                    {{ form.observacoes.value|default:''|length }} / 500
+                </span>
+                {% for error in form.observacoes.errors %}
+                    <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Seção Estilizada de Agendar Retorno -->
+            <div class="retorno-card-box {% if retorno_form.errors or ativar_retorno %}ativo{% endif %}" id="cardRetornoBox">
+                <div class="d-flex align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="retorno-icon-badge">
+                            <i class="fa-solid fa-calendar-day"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-dark mb-0" style="font-size: 14px;">Agendar retorno</h6>
+                            <small class="text-muted">Programe um alerta de retorno futuro para este paciente</small>
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch retorno-switch m-0">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="ativar_retorno"
+                               id="ativarRetorno"
+                               {% if retorno_form.errors or ativar_retorno %}checked{% endif %}
+                               onchange="atualizarCamposRetorno()">
+                    </div>
+                </div>
+
+                <div id="camposRetorno" class="retorno-campos-grid {% if not retorno_form.errors and not ativar_retorno %}d-none{% endif %}">
+                    <div class="row g-3">
+                        <div class="col-md-6" onchange="atualizarCamposRetorno()">
+                            <label for="{{ retorno_form.tipo_retorno.id_for_label }}" class="form-label-custom">
+                                Retornar em <span class="text-danger">*</span>
+                            </label>
+                            {{ retorno_form.tipo_retorno }}
+                            {% for error in retorno_form.tipo_retorno.errors %}
+                                <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6 d-none" id="campoMeses">
+                            <label for="{{ retorno_form.meses.id_for_label }}" class="form-label-custom">
+                                Quantidade de meses <span class="text-danger">*</span>
+                            </label>
+                            {{ retorno_form.meses }}
+                            {% for error in retorno_form.meses.errors %}
+                                <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6 d-none" id="campoData">
+                            <label for="{{ retorno_form.data_especifica.id_for_label }}" class="form-label-custom">
+                                Data específica <span class="text-danger">*</span>
+                            </label>
+                            {{ retorno_form.data_especifica }}
+                            {% for error in retorno_form.data_especifica.errors %}
+                                <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ retorno_form.motivo_retorno.id_for_label }}" class="form-label-custom">
+                                Motivo do retorno <span class="text-muted fw-normal">(opcional)</span>
+                            </label>
+                            {{ retorno_form.motivo_retorno }}
+                            {% for error in retorno_form.motivo_retorno.errors %}
+                                <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Rodapé Consulta -->
+        <div class="modal-footer modal-footer-custom border-0 d-flex justify-content-end align-items-center gap-2">
+            <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">
+                Cancelar
+            </button>
+            <button type="submit" class="btn btn-salvar">
+                <i class="fa-solid {% if form.instance.pk %}fa-arrows-rotate{% else %}fa-floppy-disk{% endif %} me-1"></i>
+                {% if form.instance.pk %}Atualizar Consulta{% else %}Salvar Consulta{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- =========================================================
+     BLOCO 2: FORMULÁRIO DE COMPROMISSO (CreateCompromissoView)
+========================================================= -->
+<div id="blocoFormCompromisso" class="{% if not compromisso_form.errors %}d-none{% endif %}">
+    <form method="post" action="{% url 'create_compromisso' %}">
+        {% csrf_token %}
+
+        <div class="modal-body p-4">
+
+            {% if compromisso_form.non_field_errors %}
+                <div class="alert alert-danger rounded-3 py-2 px-3 mb-3 small">
+                    {% for error in compromisso_form.non_field_errors %}
+                        <div><i class="fa-solid fa-circle-exclamation me-1"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Título do Compromisso -->
+            <div class="mb-3">
+                <label for="id_compromisso_titulo" class="form-label-custom">
+                    Título <span class="text-danger">*</span>
+                </label>
+                <div class="input-group flex-nowrap">
+                    <span class="input-group-text input-group-text-custom">
+                        <i class="fa-solid fa-bookmark"></i>
+                    </span>
+                    <input type="text"
+                           name="titulo"
+                           id="id_compromisso_titulo"
+                           style="flex: 1 1 auto; width: auto; min-width: 0;"
+                           class="form-control form-control-custom {% if compromisso_form.titulo.errors %}is-invalid{% endif %}"
+                           placeholder="Ex: Reunião de equipe, Congresso, Almoço..."
+                           value="{{ compromisso_form.titulo.value|default:'' }}"
+                           required>
+                </div>
+                {% for error in compromisso_form.titulo.errors %}
+                    <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Dentista -->
+            <div class="mb-3">
+                <label for="id_compromisso_dentista" class="form-label-custom">
+                    Dentista <span class="text-danger">*</span>
+                </label>
+                <div class="input-group flex-nowrap">
+                    <span class="input-group-text input-group-text-custom">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </span>
+                    <select name="dentista"
+                            id="id_compromisso_dentista"
+                            style="flex: 1 1 auto; width: auto; min-width: 0;"
+                            class="form-select form-select-custom {% if compromisso_form.dentista.errors %}is-invalid{% endif %}"
+                            required>
+                        {% for val, label in compromisso_form.dentista.field.choices %}
+                            <option value="{{ val }}" {% if val|stringformat:"s" == compromisso_form.dentista.value|stringformat:"s" %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% for error in compromisso_form.dentista.errors %}
+                    <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Switch Dia Inteiro -->
+            <div class="retorno-card-box mb-3" id="cardDiaInteiroBox">
+                <div class="d-flex align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="retorno-icon-badge">
+                            <i class="fa-solid fa-sun"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-dark mb-0" style="font-size: 14px;">Dia inteiro</h6>
+                            <small class="text-muted">Bloquear o dia todo sem horários específicos</small>
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch retorno-switch m-0">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="dia_inteiro"
+                               id="id_compromisso_dia_inteiro"
+                               {% if compromisso_form.dia_inteiro.value %}checked{% endif %}
+                               onchange="
+                                   const ativo = this.checked;
+                                   document.getElementById('cardDiaInteiroBox').classList.toggle('ativo', ativo);
+                                   document.getElementById('colComecaEm').classList.toggle('col-12', ativo);
+                                   document.getElementById('colComecaEm').classList.toggle('col-md-6', !ativo);
+                                   ['colHorarioInicio', 'colTerminaEm', 'colHorarioFim'].forEach(id => {
+                                       document.getElementById(id).classList.toggle('d-none', ativo);
+                                   });
+                                   ['id_compromisso_horario_inicio', 'id_compromisso_termina_em', 'id_compromisso_horario_fim'].forEach(id => {
+                                       const el = document.getElementById(id);
+                                       if (ativo) el.removeAttribute('required');
+                                       else el.setAttribute('required', 'required');
+                                   });
+                               ">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Começa em, Horário de Início, Termina em, Horário Fim -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-6" id="colComecaEm">
+                    <label for="id_compromisso_comeca_em" class="form-label-custom">
+                        Começa em <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group flex-nowrap">
+                        <span class="input-group-text input-group-text-custom">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </span>
+                        <input type="date"
+                               name="comeca_em"
+                               id="id_compromisso_comeca_em"
+                               style="flex: 1 1 auto; width: auto; min-width: 0;"
+                               class="form-control form-control-custom {% if compromisso_form.comeca_em.errors %}is-invalid{% endif %}"
+                               value="{{ compromisso_form.comeca_em.value|date:'Y-m-d'|default:compromisso_form.comeca_em.value|default:'' }}"
+                               required>
+                    </div>
+                    {% for error in compromisso_form.comeca_em.errors %}
+                        <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6" id="colHorarioInicio">
+                    <label for="id_compromisso_horario_inicio" class="form-label-custom">
+                        Horário de Início <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group flex-nowrap">
+                        <span class="input-group-text input-group-text-custom">
+                            <i class="fa-regular fa-clock"></i>
+                        </span>
+                        <input type="time"
+                               name="horario_inicio"
+                               id="id_compromisso_horario_inicio"
+                               style="flex: 1 1 auto; width: auto; min-width: 0;"
+                               class="form-control form-control-custom {% if compromisso_form.horario_inicio.errors %}is-invalid{% endif %}"
+                               value="{{ compromisso_form.horario_inicio.value|time:'H:i'|default:compromisso_form.horario_inicio.value|default:'' }}"
+                               required>
+                    </div>
+                    {% for error in compromisso_form.horario_inicio.errors %}
+                        <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6" id="colTerminaEm">
+                    <label for="id_compromisso_termina_em" class="form-label-custom">
+                        Termina em <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group flex-nowrap">
+                        <span class="input-group-text input-group-text-custom">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </span>
+                        <input type="date"
+                               name="termina_em"
+                               id="id_compromisso_termina_em"
+                               style="flex: 1 1 auto; width: auto; min-width: 0;"
+                               class="form-control form-control-custom {% if compromisso_form.termina_em.errors %}is-invalid{% endif %}"
+                               value="{{ compromisso_form.termina_em.value|date:'Y-m-d'|default:compromisso_form.termina_em.value|default:'' }}"
+                               required>
+                    </div>
+                    {% for error in compromisso_form.termina_em.errors %}
+                        <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6" id="colHorarioFim">
+                    <label for="id_compromisso_horario_fim" class="form-label-custom">
+                        Horário Fim <span class="text-danger">*</span>
+                    </label>
+                    <div class="input-group flex-nowrap">
+                        <span class="input-group-text input-group-text-custom">
+                            <i class="fa-regular fa-clock"></i>
+                        </span>
+                        <input type="time"
+                               name="horario_fim"
+                               id="id_compromisso_horario_fim"
+                               style="flex: 1 1 auto; width: auto; min-width: 0;"
+                               class="form-control form-control-custom {% if compromisso_form.horario_fim.errors %}is-invalid{% endif %}"
+                               value="{{ compromisso_form.horario_fim.value|time:'H:i'|default:compromisso_form.horario_fim.value|default:'' }}"
+                               required>
+                    </div>
+                    {% for error in compromisso_form.horario_fim.errors %}
+                        <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Descrição -->
+            <div class="mb-2">
+                <label for="id_compromisso_descricao" class="form-label-custom">
+                    Descrição <span class="text-muted fw-normal">(opcional)</span>
+                </label>
+                <textarea name="descricao"
+                          id="id_compromisso_descricao"
+                          maxlength="500"
+                          rows="3"
+                          class="form-control form-control-custom {% if compromisso_form.descricao.errors %}is-invalid{% endif %}"
+                          placeholder="Detalhes sobre o compromisso..."
+                          oninput="document.getElementById('contador-desc-compromisso').textContent = this.value.length + ' / 500'">{{ compromisso_form.descricao.value|default:'' }}</textarea>
+                <span class="contador-caracteres" id="contador-desc-compromisso">
+                    {{ compromisso_form.descricao.value|default:''|length }} / 500
+                </span>
+                {% for error in compromisso_form.descricao.errors %}
+                    <div class="invalid-feedback d-block small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+        </div>
+
+        <!-- Rodapé Compromisso -->
+        <div class="modal-footer modal-footer-custom border-0 d-flex justify-content-end align-items-center gap-2">
+            <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">
+                Cancelar
+            </button>
+            <button type="submit" class="btn btn-salvar">
+                <i class="fa-solid fa-floppy-disk me-1"></i>
+                Salvar Compromisso
+            </button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Orçamento #{{ orcamento.pk }}{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary-color: #004aad;
+        --primary-hover: #003680;
+        --accent-color: #ff7a00;
+        --bg-card: #ffffff;
+        --border-color: #e2e8f0;
+    }
+
+    .custom-card {
+        border-radius: 16px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    .info-box {
+        background: #f8fafc;
+        border: 1px solid #edf2f7;
+        border-radius: 12px;
+        padding: 16px;
+        height: 100%;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .info-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .icon-wrapper {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: rgba(0, 74, 173, 0.1);
+        color: var(--primary-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .btn-imprimir {
+        background: var(--primary-color);
+        color: #ffffff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 12px rgba(0, 74, 173, 0.2);
+        cursor: pointer;
+    }
+
+    .btn-imprimir:hover {
+        background: var(--primary-hover);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 74, 173, 0.3);
+    }
+
+    .table thead th {
+        background: #f1f5f9;
+        border-bottom: 2px solid var(--border-color);
+        color: #475569 !important;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+    }
+
+    .table tbody tr {
+        transition: background 0.15s ease;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(0, 74, 173, 0.015);
+    }
+
+    .summary-card {
+        background: #f8fafc;
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+    }
+
+    /* Print styles */
+    @media print {
+        body {
+            background: #ffffff !important;
+            font-size: 12pt;
+        }
+
+        .btn-imprimir, .sidebar, nav, footer, .no-print {
+            display: none !important;
+        }
+
+        .container {
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .custom-card {
+            border: none !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+        }
+
+        .info-box {
+            border: 1px solid #e2e8f0 !important;
+            background: #ffffff !important;
+        }
+
+        .summary-card {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+    }
+</style>
+
+<div class="container py-4">
+
+    <!-- Cabeçalho / Ações -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">Orçamento</h1>
+            <p class="text-muted small mb-0">
+                Detalhes completos do plano de tratamento e condições de pagamento.
+            </p>
+        </div>
+
+        <button onclick="window.print()" class="btn-imprimir">
+            <i class="fa-solid fa-print"></i>
+            <span>Imprimir Orçamento</span>
+        </button>
+    </div>
+
+    <div class="card border-0 custom-card">
+        <div class="card-body p-4 p-md-5">
+
+            <!-- Informações do Paciente / Dentista -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="info-box d-flex align-items-center gap-3">
+                        <div class="icon-wrapper">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div>
+                            <span class="text-uppercase text-muted fw-bold d-block" style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                                Paciente
+                            </span>
+                            <span class="fw-semibold text-dark fs-6">
+                                {{ orcamento.paciente.nome }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-box d-flex align-items-center gap-3">
+                        <div class="icon-wrapper">
+                            <i class="fa-solid fa-user-doctor"></i>
+                        </div>
+                        <div>
+                            <span class="text-uppercase text-muted fw-bold d-block" style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                                Responsável pelo Orçamento
+                            </span>
+                            <span class="fw-semibold text-dark fs-6">
+                                {{ orcamento.responsavel_orcamento }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-box d-flex align-items-center gap-3">
+                        <div class="icon-wrapper">
+                            <i class="fa-regular fa-calendar"></i>
+                        </div>
+                        <div>
+                            <span class="text-uppercase text-muted fw-bold d-block" style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                                Data de Emissão
+                            </span>
+                            <span class="fw-semibold text-dark fs-6">
+                                {{ orcamento.data|date:"d/m/Y" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4 text-muted opacity-25">
+
+            <!-- Seção de Tratamentos -->
+            <div class="mb-5">
+                <div class="d-flex align-items-center mb-3 gap-2">
+                    <i class="fa-solid fa-tooth text-primary fs-5"></i>
+                    <h5 class="fw-bold text-dark mb-0">Tratamentos</h5>
+                </div>
+
+                <div class="table-responsive rounded-3 border">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-3 py-3">Tratamento</th>
+                                <th class="py-3 text-center">Dente / Região</th>
+                                <th class="py-3 text-center">Profissional</th>
+                                <th class="py-3 text-center">Valor</th>
+                                <th class="py-3 text-center">Custo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in itens %}
+                            <tr>
+                                <td class="ps-3 py-3 fw-semibold text-dark">
+                                    {{ item.tratamento }}
+                                </td>
+                                <td class="py-3 text-center">
+                                    <span class="badge bg-light text-dark border font-monospace">
+                                        {{ item.get_dente_regiao_display }}
+                                    </span>
+                                </td>
+                                <td class="py-3 text-center text-secondary">
+                                    Dr(a): {{ orcamento.dentista|default:"Não informado" }}
+                                </td>
+                                <td class="py-3 text-center fw-bold text-dark">
+                                    R$ {{ item.valor|floatformat:2 }}
+                                </td>
+                                <td class="py-3 text-center fw-bold text-dark">
+                                    R$ {{ item.tratamento.custo|floatformat:2 }}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted fs-6">
+                                    Nenhum tratamento cadastrado neste orçamento.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Totais e Condições -->
+            <div class="row justify-content-end mb-5">
+                <div class="col-md-5">
+                    <div class="summary-card p-4">
+                        <div class="d-flex justify-content-between mb-2 text-secondary fs-6">
+                            <span>Subtotal</span>
+                            <span class="fw-semibold text-dark">R$ {{ orcamento.subtotal|floatformat:2 }}</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2 text-secondary fs-6">
+                            <span>Desconto ({{ orcamento.get_desconto_tipo_display }})</span>
+                            <span class="fw-semibold text-danger">- R$ {{ orcamento.valor_desconto|floatformat:2 }}</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3 text-secondary fs-6">
+                            <span>Valor de Entrada</span>
+                            <span class="fw-semibold text-dark">R$ {{ orcamento.valor_entrada|floatformat:2 }}</span>
+                        </div>
+
+                        <hr class="my-3">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark fs-5">Valor Total</span>
+                            <span class="fw-bold text-success fs-3">R$ {{ orcamento.valor_total|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

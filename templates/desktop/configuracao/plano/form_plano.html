@@ -1,0 +1,675 @@
+<style>
+    /* ==========================================================
+       ESTILOS PADRONIZADOS DO MODAL
+       ========================================================== */
+    .modal-form-header {
+        padding: 20px 24px 16px;
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    .avatar-icon-form {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(0, 74, 173, 0.08);
+        color: #004aad;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        box-shadow: inset 0 0 0 1px rgba(0, 74, 173, 0.12);
+    }
+
+    .btn-close-custom {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background-color: #f1f5f9;
+        opacity: 0.8;
+        transition: all 0.2s ease;
+    }
+
+    .btn-close-custom:hover {
+        opacity: 1;
+        background-color: #e2e8f0;
+    }
+
+    .form-label-custom {
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    .form-control-custom,
+    .select-custom {
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: #1e293b;
+        height: 44px;
+        transition: all 0.2s ease;
+    }
+
+    .form-control-custom:focus,
+    .select-custom:focus {
+        border-color: #004aad;
+        box-shadow: 0 0 0 0.25rem rgba(0, 74, 173, 0.12);
+    }
+
+    .input-group-text-custom {
+        background-color: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-right: none;
+        border-radius: 10px 0 0 10px;
+        color: #64748b;
+        height: 44px;
+    }
+
+    .input-group .form-control-custom {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    .switch-card-custom {
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 8px 14px;
+        background: #ffffff;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.2s ease;
+    }
+
+    .switch-card-custom:hover {
+        border-color: #004aad;
+        background: #f8fafc;
+    }
+
+    .form-switch .form-check-input {
+        width: 38px;
+        height: 20px;
+        margin-left: 0;
+        cursor: pointer;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%2394a3b8'/%3e%3c/svg%3e");
+        background-color: #e2e8f0;
+        border-color: #cbd5e1;
+    }
+
+    .form-switch .form-check-input:checked {
+        background-color: #004aad;
+        border-color: #004aad;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23ffffff'/%3e%3c/svg%3e");
+    }
+
+    .modal-footer-custom {
+        background: #f8fafc;
+        border-top: 1px solid #f1f5f9 !important;
+        padding: 14px 24px;
+    }
+
+    .btn-cancelar {
+        background: #ffffff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 20px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-cancelar:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-color: #94a3b8;
+    }
+
+    .btn-salvar {
+        background: #004aad;
+        color: #ffffff;
+        border: none;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 22px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-salvar:hover {
+        background: #ff7a00;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+    }
+
+    /* ==========================================================
+       ESTILOS DAS DUAS COLUNAS
+       ========================================================== */
+    .plano-duas-colunas {
+        height: 380px;
+        min-height: 380px;
+        max-height: 380px;
+        overflow: hidden;
+    }
+
+    .plano-coluna {
+        height: 380px;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .plano-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .plano-scroll::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .plano-scroll::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 8px;
+    }
+
+    .plano-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 8px;
+    }
+
+    .plano-scroll::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    .treatment-item-block {
+        width: 100%;
+    }
+
+    /* ==========================================================
+       BARRA DE PESQUISA
+       ========================================================== */
+    .tratamento-search-wrapper {
+        position: relative;
+    }
+
+    .tratamento-search-wrapper .search-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        z-index: 3;
+        pointer-events: none;
+    }
+
+    #tratamento-search {
+        padding-left: 38px;
+        height: 40px;
+        border-radius: 10px;
+        background-color: #ffffff;
+    }
+
+    #tratamento-search:focus {
+        border-color: #004aad;
+        box-shadow: 0 0 0 0.20rem rgba(0, 74, 173, 0.10);
+    }
+
+    #tratamento-search::placeholder {
+        color: #94a3b8;
+    }
+
+    .tratamentos-sem-resultado {
+        display: none;
+        text-align: center;
+        padding: 40px 20px;
+        color: #94a3b8;
+    }
+</style>
+
+
+<!-- Header do Modal -->
+<div class="modal-header modal-form-header border-0">
+
+    <div class="d-flex align-items-center gap-3">
+
+        <div class="avatar-icon-form">
+
+            <i class="fa-solid {% if form.instance.pk %}fa-pen-to-square{% else %}fa-notes-medical{% endif %}"></i>
+
+        </div>
+
+        <div>
+
+            <h5 class="modal-title fw-bold text-dark mb-0">
+
+                {% if form.instance.pk %}
+                    Editar Plano de Saúde
+                {% else %}
+                    Novo Plano de Saúde
+                {% endif %}
+
+            </h5>
+
+            <span class="text-muted small">
+
+                {% if form.instance.pk %}
+                    Atualizar dados e coberturas do plano
+                {% else %}
+                    Cadastrar novo plano de saúde no sistema
+                {% endif %}
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <button type="button"
+            class="btn-close btn-close-custom"
+            data-bs-dismiss="modal"
+            aria-label="Close"></button>
+
+</div>
+
+
+<!-- Formulário -->
+<form method="post"
+      action="{% if form.instance.pk %}{% url 'update_plano' form.instance.pk %}{% else %}{% url 'create_plano' %}{% endif %}">
+
+    {% csrf_token %}
+
+    <div class="modal-body p-4">
+
+        {% if form.non_field_errors %}
+
+            <div class="alert alert-danger rounded-3 py-2 px-3 mb-3 small">
+
+                {% for error in form.non_field_errors %}
+
+                    <div>
+
+                        <i class="fa-solid fa-circle-exclamation me-1"></i>
+
+                        {{ error }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-9">
+
+                <label for="{{ form.nome.id_for_label }}"
+                       class="form-label-custom">
+
+                    Nome do Plano <span class="text-danger">*</span>
+
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text input-group-text-custom">
+
+                        <i class="fa-solid fa-id-card"></i>
+
+                    </span>
+
+                    <input type="text"
+                           name="{{ form.nome.name }}"
+                           id="{{ form.nome.id_for_label }}"
+                           class="form-control form-control-custom {% if form.nome.errors %}is-invalid{% endif %}"
+                           value="{{ form.nome.value|default:'' }}"
+                           placeholder="Ex: Unimed Top, Amil 400..."
+                           required>
+
+                </div>
+
+                {% for error in form.nome.errors %}
+
+                    <div class="invalid-feedback d-block small mt-1">
+
+                        {{ error }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Plano Padrão -->
+            <div class="col-md-3">
+
+                <label for="{{ form.padrao.id_for_label }}"
+                       class="form-label-custom">
+
+                    Plano Padrão
+
+                </label>
+
+                <div class="switch-card-custom form-check form-switch m-0">
+
+                    <label class="form-check-label text-dark small fw-semibold cursor-pointer mb-0"
+                           for="{{ form.padrao.id_for_label }}">
+
+                        Definir como padrão
+
+                    </label>
+
+                    <input type="checkbox"
+                           name="{{ form.padrao.name }}"
+                           id="{{ form.padrao.id_for_label }}"
+                           class="form-check-input"
+                           role="switch"
+                           {% if form.padrao.value %}checked{% endif %}>
+
+                </div>
+
+                {% for error in form.padrao.errors %}
+
+                    <div class="invalid-feedback d-block small mt-1">
+
+                        {{ error }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- Estrutura de Seleção -->
+        <div class="row g-0 border rounded-3 overflow-hidden plano-duas-colunas">
+
+
+            <!-- ==================================================
+                 COLUNA DA ESQUERDA
+                 ================================================== -->
+
+            <div class="col-md-4 bg-light border-end plano-coluna">
+
+                <div class="p-3 flex-shrink-0">
+
+                    <span class="form-label-custom text-uppercase d-block mb-0"
+                          style="font-size: 11px; letter-spacing: 0.5px;">
+
+                        <i class="fa-solid fa-layer-group me-1"></i>
+
+                        Especialidades
+
+                    </span>
+
+                </div>
+
+
+                <div class="px-3 pb-3 plano-scroll">
+
+                    <div class="list-group list-group-flush rounded-3 shadow-sm border-0"
+                         id="specialties-nav-list">
+
+
+                        <!-- TODAS -->
+                        <button type="button"
+                                class="list-group-item list-group-item-action active fw-semibold text-capitalize rounded-3 mb-1"
+                                onclick="filterSpecialty('todas', this)">
+
+                            Todas
+
+                        </button>
+
+
+                        {% if especialidades %}
+
+                            {% for esp in especialidades %}
+
+                                <button type="button"
+                                        class="list-group-item list-group-item-action text-secondary fw-medium text-capitalize rounded-3 mb-1 specialty-nav-item"
+                                        data-slug="{{ esp.nome|slugify }}"
+                                        onclick="filterSpecialty('{{ esp.nome|slugify }}', this)">
+
+                                    {{ esp.nome }}
+
+                                </button>
+
+                            {% endfor %}
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================================
+                 COLUNA DA DIREITA
+                 ================================================== -->
+
+            <div class="col-md-8 bg-white plano-coluna">
+
+
+                <!-- Cabeçalho -->
+                <div class="p-3 border-bottom bg-white flex-shrink-0">
+
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+
+                        <span class="fw-bold text-dark small text-uppercase"
+                              id="selected-category-title"
+                              style="font-size: 12px;">
+
+                            Todos os Tratamentos
+
+                        </span>
+
+                        <span class="badge bg-light text-muted border fw-medium"
+                              id="tratamentos-count">
+
+                            {{ tratamentos|length }} disponíveis
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- ==================================================
+                         BARRA DE PESQUISA
+                         ================================================== -->
+
+                    <div class="tratamento-search-wrapper">
+
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+
+                        <input type="text"
+                               id="tratamento-search"
+                               class="form-control form-control-custom"
+                               placeholder="Pesquisar tratamento..."
+                               autocomplete="off">
+
+                    </div>
+
+                </div>
+
+
+                <!-- Lista dos tratamentos -->
+                <div class="p-3 plano-scroll"
+                     id="tratamentos-list">
+
+
+                    {% for tratamento in tratamentos %}
+
+                        <div class="card mb-2 border treatment-item-block shadow-sm"
+                             data-specialties="{% for esp in tratamento.especialidades.all %}{{ esp.nome|slugify }},{% endfor %}">
+
+                            <div class="card-body p-3">
+
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+
+                                    <label for="tratamento_{{ tratamento.pk }}"
+                                           class="fw-bold text-dark mb-0 cursor-pointer small">
+
+                                        {{ tratamento.nome }}
+
+                                    </label>
+
+
+                                    <div class="form-check form-switch m-0">
+
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               role="switch"
+                                               name="tratamentos"
+                                               value="{{ tratamento.pk }}"
+                                               id="tratamento_{{ tratamento.pk }}"
+                                               {% if selecionados and tratamento.pk in selecionados %}checked{% endif %}>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="row g-2 mt-1">
+
+                                    <div class="col-6">
+
+                                        <div class="bg-light p-2 rounded border">
+
+                                            <span class="d-block text-muted fw-bold text-uppercase"
+                                                  style="font-size: 10px;">
+
+                                                Valor
+
+                                            </span>
+
+                                            <span class="fw-bold text-dark small">
+
+                                                R$ {{ tratamento.valor }}
+
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="col-6">
+
+                                        <div class="bg-light p-2 rounded border">
+
+                                            <span class="d-block text-muted fw-bold text-uppercase"
+                                                  style="font-size: 10px;">
+
+                                                Custo
+
+                                            </span>
+
+                                            <span class="fw-bold text-dark small">
+
+                                                R$ {{ tratamento.custo }}
+
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                    {% empty %}
+
+                        <div class="text-center py-5 text-muted">
+
+                            <i class="fa-solid fa-circle-info fa-2x mb-2 text-secondary"></i>
+
+                            <p class="mb-0 small">
+
+                                Nenhum tratamento cadastrado no sistema.
+
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+
+                    <!-- Nenhum resultado da pesquisa -->
+                    <div id="tratamentos-sem-resultado"
+                         class="tratamentos-sem-resultado">
+
+                        <i class="fa-solid fa-magnifying-glass fa-2x mb-2"></i>
+
+                        <p class="mb-0 small fw-semibold">
+
+                            Nenhum tratamento encontrado.
+
+                        </p>
+
+                        <small>
+
+                            Tente pesquisar por outro nome.
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Rodapé -->
+    <div class="modal-footer modal-footer-custom border-0 d-flex justify-content-end gap-2">
+
+        <button type="button"
+                class="btn btn-cancelar"
+                data-bs-dismiss="modal">
+
+            Cancelar
+
+        </button>
+
+        <button type="submit"
+                class="btn btn-salvar">
+
+            <i class="fa-solid {% if form.instance.pk %}fa-arrows-rotate{% else %}fa-floppy-disk{% endif %} me-1"></i>
+
+            {% if form.instance.pk %}
+
+                Atualizar Plano
+
+            {% else %}
+
+                Salvar Plano
+
+            {% endif %}
+
+        </button>
+
+    </div>
+
+</form>

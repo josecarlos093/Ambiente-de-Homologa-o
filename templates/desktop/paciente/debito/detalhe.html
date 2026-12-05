@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Débito #{{ debito.id }}{% endblock %}
+{% block content %}
+
+<style>
+    /* Card principal com efeito de vidro */
+    .custom-card {
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        overflow: hidden;
+    }
+
+    /* Botão Voltar */
+    .btn-voltar {
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        text-decoration: none;
+    }
+
+    .btn-voltar:hover {
+        background: #004aad;
+        color: #ffffff;
+        border-color: #004aad;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(0, 74, 173, 0.2);
+    }
+
+    /* Botão Confirmar Pagamento */
+    .btn-confirmar-pagamento {
+        background: #10b981;
+        color: #ffffff;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+        cursor: pointer;
+    }
+
+    .btn-confirmar-pagamento:hover {
+        background: #059669;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Cards de Resumo (KPIs) */
+    .kpi-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .kpi-icon-blue {
+        background: rgba(0, 74, 173, 0.1);
+        color: #004aad;
+    }
+
+    .kpi-icon-green {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .kpi-icon-red {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+    }
+
+    /* Select estilizado */
+    .custom-select {
+        border-radius: 10px;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        background-color: #ffffff;
+        color: #334155;
+        font-weight: 500;
+        font-size: 14px;
+        padding: 10px 14px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        transition: all 0.2s ease;
+    }
+
+    .custom-select:focus {
+        border-color: #004aad;
+        box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.15);
+        outline: none;
+    }
+
+    /* Alertas suaves */
+    .custom-alert {
+        border-radius: 16px;
+        backdrop-filter: blur(8px);
+    }
+
+    /* Tabela */
+    .table thead th {
+        background: rgba(0, 74, 173, 0.04);
+        border-bottom: 1px solid #e2e8f0;
+        color: #004aad !important;
+    }
+
+    .table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(0, 74, 173, 0.02);
+    }
+
+    /* Detalhes de informação */
+    .info-label {
+        font-size: 0.72rem;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: #64748b;
+        display: block;
+        margin-bottom: 4px;
+    }
+</style>
+
+<div class="container py-3">
+    <!-- Cabeçalho -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">Débito</h1>
+        </div>
+
+        <a href="{% url 'paciente_debitos' paciente.id %}" class="btn-voltar">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Voltar</span>
+        </a>
+    </div>
+
+    <!-- Cards de Resumo (KPIs) -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm custom-card h-100">
+                <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="info-label">Valor do débito</span>
+                        <h3 class="fw-bold text-dark mb-0">
+                            R$ {{ debito.valor_total|floatformat:2 }}
+                        </h3>
+                    </div>
+                    <div class="kpi-icon kpi-icon-blue">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm custom-card h-100">
+                <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="info-label">Situação</span>
+                        <h3 class="fw-bold mb-0">
+                            {% if debito.status == 'PAGO' %}
+                                <span class="text-success">Pago</span>
+                            {% else %}
+                                <span class="text-danger">Pendente</span>
+                            {% endif %}
+                        </h3>
+                    </div>
+                    {% if debito.status == 'PAGO' %}
+                        <div class="kpi-icon kpi-icon-green">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                    {% else %}
+                        <div class="kpi-icon kpi-icon-red">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informações do Débito -->
+    <div class="card border-0 shadow-sm custom-card mb-4">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="fw-bold text-dark mb-0" style="font-size: 1rem;">
+                <i class="fa-solid fa-circle-info me-2 text-primary"></i>Informações do débito
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <span class="info-label">Paciente</span>
+                    <p class="fw-semibold text-dark mb-0">{{ paciente.nome }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <span class="info-label">Orçamento</span>
+                    <p class="fw-semibold text-dark mb-0">{{ debito.orcamento.descricao }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <span class="info-label">Data de criação</span>
+                    <p class="fw-semibold text-dark mb-0">{{ debito.criado_em|date:"d/m/Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quitar Débito / Status Quitado -->
+    {% if debito.status == 'PENDENTE' %}
+    <div class="card border-0 shadow-sm custom-card mb-4">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="fw-bold text-dark mb-0" style="font-size: 1rem;">
+                <i class="fa-solid fa-hand-holding-dollar me-2 text-primary"></i>Quitar débito
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="alert bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-3 d-flex align-items-center gap-2 mb-4">
+                <i class="fa-solid fa-triangle-exclamation fs-5"></i>
+                <div>
+                    O pagamento será registrado integralmente no valor de
+                    <strong>R$ {{ debito.valor_total|floatformat:2 }}</strong>.
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'paciente_quitar_debito' paciente.id debito.id %}">
+                {% csrf_token %}
+
+                <div class="row align-items-end g-3">
+                    <div class="col-md-6">
+                        <label class="info-label mb-2">Forma de pagamento</label>
+                        <select name="tipo_pagamento" class="form-select custom-select" required>
+                            <option value="">Selecione a forma de pagamento</option>
+                            <option value="MANUAL">Recebimento manual</option>
+                            <option value="PIX">PIX</option>
+                            <option value="CARTAO_CREDITO">Cartão de crédito</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <button type="submit"
+                                class="btn-confirmar-pagamento"
+                                onclick="return confirm('Confirma o pagamento integral deste débito?')">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Confirmar pagamento</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% else %}
+
+    <div class="alert bg-success-subtle text-success-emphasis border border-success-subtle shadow-sm custom-alert p-4 mb-4">
+        <div class="d-flex align-items-start gap-3">
+            <div class="kpi-icon kpi-icon-green bg-success text-white">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-2">Débito quitado</h5>
+                <div class="d-flex flex-column flex-sm-row gap-sm-4 small">
+                    <p class="mb-1 mb-sm-0">
+                        <strong>Forma de pagamento:</strong> {{ debito.get_tipo_pagamento_display }}
+                    </p>
+                    <p class="mb-0">
+                        <strong>Data do pagamento:</strong> {{ debito.data_pagamento|date:"d/m/Y H:i" }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}

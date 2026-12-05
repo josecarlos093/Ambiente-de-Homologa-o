@@ -1,0 +1,459 @@
+<style>
+    .modal-retorno-header {
+        background: linear-gradient(135deg, #004aad 0%, #003580 100%);
+        color: #ffffff;
+        padding: 18px 22px;
+        border-radius: 14px 14px 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .modal-retorno-badge {
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 11px;
+        border-radius: 999px;
+    }
+
+    .btn-toggle-novo-retorno {
+        background: #ff7a00;
+        color: #ffffff;
+        border: none;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 6px 13px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-toggle-novo-retorno:hover {
+        background: #e66e00;
+        color: #ffffff;
+    }
+
+    .retorno-item-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #004aad;
+        border-radius: 12px;
+        padding: 13px 16px;
+        transition: all 0.15s ease;
+    }
+
+    .retorno-item-card:hover {
+        border-color: rgba(0, 74, 173, 0.3);
+        border-left-color: #ff7a00;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Tag Azul: Prazos fixos / Quantidade de Meses / Data (23/11/2026) */
+    .retorno-pill-azul {
+        background: rgba(0, 74, 173, 0.08);
+        color: #004aad;
+        border: 1px solid rgba(0, 74, 173, 0.22);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+    }
+
+    /* Tag Laranja: Rótulos "Data específica" e "Outro mês" */
+    .retorno-pill-laranja {
+        background: rgba(255, 122, 0, 0.1);
+        color: #c2410c;
+        border: 1px solid rgba(255, 122, 0, 0.28);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+    }
+
+    .retorno-celular-link {
+        color: #15803d;
+        background: rgba(22, 163, 74, 0.08);
+        border: 1px solid rgba(22, 163, 74, 0.22);
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.15s ease;
+    }
+
+    .retorno-celular-link:hover {
+        background: #16a34a;
+        color: #ffffff;
+        border-color: #16a34a;
+    }
+
+    .btn-alterar-status {
+        background: transparent;
+        border: none;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+        transition: transform 0.15s ease;
+    }
+
+    .btn-alterar-status:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-alterar-status .badge {
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn-excluir-retorno {
+        background: rgba(220, 38, 38, 0.08);
+        color: #dc2626;
+        border: 1px solid rgba(220, 38, 38, 0.25);
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-excluir-retorno:hover {
+        background: #dc2626;
+        color: #ffffff;
+        border-color: #dc2626;
+    }
+
+    .btn-salvar-retorno {
+        background: #004aad;
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 9px 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 10px rgba(0, 74, 173, 0.22);
+        transition: all 0.2s ease;
+    }
+
+    .btn-salvar-retorno:hover {
+        background: #ff7a00;
+        color: #ffffff;
+        box-shadow: 0 6px 14px rgba(255, 122, 0, 0.3);
+    }
+
+    .form-retorno-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-retorno-label i {
+        color: #ff7a00;
+    }
+
+    .lista-retornos-scroll {
+        max-height: 410px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+</style>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+    <!-- Cabeçalho Azul -->
+    <div class="modal-retorno-header">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-bell fs-5" style="color: #ff7a00;"></i>
+            <div>
+                <h5 class="mb-0 fw-bold">Gestão de Retornos</h5>
+                <small class="opacity-75">Acompanhamento e alertas de pacientes</small>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <span class="modal-retorno-badge">
+                {{ retornos|length }} registro{{ retornos|length|pluralize }}
+            </span>
+
+            {% if form %}
+                <button type="button"
+                        class="btn-toggle-novo-retorno"
+                        id="btnToggleRetornoView"
+                        onclick="alternarTelaRetornoModal()">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Novo Retorno</span>
+                </button>
+            {% endif %}
+
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+    </div>
+
+    <div class="card-body p-4">
+
+        <!-- VISÃO 1: LISTA DE RETORNOS -->
+        <div id="secaoListaRetornos">
+            <div class="lista-retornos-scroll d-flex flex-column gap-2" id="containerListaRetornos">
+                {% for retorno in retornos %}
+                    <div class="retorno-item-card item-retorno-row">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                            <div>
+                                <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                                    <strong class="text-dark" style="font-size: 14.5px;">
+                                        {{ retorno.paciente }}
+                                    </strong>
+
+                                    {% if retorno.paciente.celular %}
+                                        {% with ddi=retorno.paciente.codigo_pais_celular.ddi|default:"55"|cut:"+" %}
+                                            <a href="https://wa.me/{{ ddi }}{{ retorno.paciente.celular|cut:' '|cut:'-'|cut:'('|cut:')' }}"
+                                               target="_blank"
+                                               rel="noopener"
+                                               class="retorno-celular-link"
+                                               title="Abrir conversa no WhatsApp">
+                                                <i class="fa-brands fa-whatsapp"></i>
+                                                <span>+{{ ddi }} {{ retorno.paciente.celular }}</span>
+                                            </a>
+                                        {% endwith %}
+                                    {% else %}
+                                        <span class="text-muted small">
+                                            <i class="fa-solid fa-phone-slash me-1"></i>Sem celular
+                                        </span>
+                                    {% endif %}
+
+                                    <!-- "Data específica" ('dt') e "Outro mês" ('om') em laranja; demais prazos em azul -->
+                                    <span class="{% if retorno.tipo_retorno == 'dt' or retorno.tipo_retorno == 'om' %}retorno-pill-laranja{% else %}retorno-pill-azul{% endif %}">
+                                        {{ retorno.get_tipo_retorno_display }}
+                                    </span>
+
+                                    <!-- Quantidade de meses (ex: 3 meses) em azul -->
+                                    {% if retorno.tipo_retorno == 'om' and retorno.meses %}
+                                        <span class="retorno-pill-azul">
+                                            <i class="fa-regular fa-clock me-1"></i>
+                                            {{ retorno.meses }} {% if retorno.meses == 1 %}mês{% else %}meses{% endif %}
+                                        </span>
+                                    {% endif %}
+
+                                    <!-- Data específica (ex: 23/11/2026) em azul -->
+                                    {% if retorno.data_especifica %}
+                                        <span class="retorno-pill-azul">
+                                            <i class="fa-regular fa-calendar me-1"></i>
+                                            {{ retorno.data_especifica|date:"d/m/Y" }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="text-muted small mb-1">
+                                    <i class="fa-solid fa-user-doctor me-1" style="color: #004aad;"></i>
+                                    <strong>Dentista:</strong> {{ retorno.dentista }}
+                                    {% if retorno.agendamento %}
+                                        <span class="mx-1">•</span>
+                                        <span>Consulta origem: {{ retorno.agendamento.data|date:"d/m/Y" }}</span>
+                                    {% endif %}
+                                </div>
+
+                                {% if retorno.motivo_retorno %}
+                                    <p class="mb-0 text-secondary small">
+                                        <i class="fa-regular fa-comment-dots me-1"></i>
+                                        {{ retorno.motivo_retorno }}
+                                    </p>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button"
+                                        class="btn-alterar-status"
+                                        data-url="{% url 'alterar_status_retorno' retorno.pk %}"
+                                        data-status="{% if retorno.status == 'a' %}c{% else %}a{% endif %}"
+                                        title="Alterar status">
+                                    {% if retorno.status == 'a' %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fa-regular fa-clock"></i>
+                                            Aberto
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success">
+                                            <i class="fa-solid fa-check"></i>
+                                            Concluído
+                                        </span>
+                                    {% endif %}
+                                </button>
+
+                                <button type="button"
+                                        class="btn-excluir-retorno"
+                                        data-url="{% url 'delete_retorno' retorno.pk %}"
+                                        title="Excluir retorno">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-5 bg-light rounded-3 border">
+                        <i class="fa-regular fa-bell-slash fs-2 text-muted mb-2"></i>
+                        <p class="fw-semibold text-dark mb-1">Nenhum retorno pendente</p>
+                        <small class="text-muted">Clique em <strong>Novo Retorno</strong> acima para cadastrar um alerta.</small>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- VISÃO 2: FORMULÁRIO NOVO RETORNO (RetornoForm) -->
+        {% if form %}
+            <div id="secaoNovoRetorno" class="d-none">
+                <form method="post" action="{% url 'create_retorno' %}" id="formNovoRetornoModal" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.paciente.id_for_label }}" class="form-retorno-label">
+                                <i class="fa-solid fa-user"></i>
+                                <span>Paciente</span>
+                            </label>
+                            {{ form.paciente }}
+                            {% if form.paciente.errors %}
+                                <div class="text-danger small mt-1">{{ form.paciente.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.dentista.id_for_label }}" class="form-retorno-label">
+                                <i class="fa-solid fa-user-doctor"></i>
+                                <span>Dentista</span>
+                            </label>
+                            {{ form.dentista }}
+                            {% if form.dentista.errors %}
+                                <div class="text-danger small mt-1">{{ form.dentista.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.agendamento.id_for_label }}" class="form-retorno-label">
+                                <i class="fa-regular fa-calendar-check"></i>
+                                <span>Agendamento de Origem</span>
+                            </label>
+                            {{ form.agendamento }}
+                            {% if form.agendamento.errors %}
+                                <div class="text-danger small mt-1">{{ form.agendamento.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.tipo_retorno.id_for_label }}" class="form-retorno-label">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                <span>Prazo / Tipo de Retorno</span>
+                            </label>
+                            {{ form.tipo_retorno }}
+                            {% if form.tipo_retorno.errors %}
+                                <div class="text-danger small mt-1">{{ form.tipo_retorno.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Campo condicional: Meses (aparece quando tipo_retorno == 'om') -->
+                        <div class="col-md-6 d-none" id="grupoCampoMesesModal">
+                            <label for="{{ form.meses.id_for_label }}" class="form-retorno-label">
+                                <i class="fa-solid fa-hashtag"></i>
+                                <span>Quantidade de Meses</span>
+                            </label>
+                            {{ form.meses }}
+                            {% if form.meses.errors %}
+                                <div class="text-danger small mt-1">{{ form.meses.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Campo condicional: Data específica (aparece quando tipo_retorno == 'dt') -->
+                        <div class="col-md-6 d-none" id="grupoCampoDataModal">
+                            <label for="{{ form.data_especifica.id_for_label }}" class="form-retorno-label">
+                                <i class="fa-regular fa-calendar"></i>
+                                <span>Data Específica</span>
+                            </label>
+                            {{ form.data_especifica }}
+                            {% if form.data_especifica.errors %}
+                                <div class="text-danger small mt-1">{{ form.data_especifica.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.motivo_retorno.id_for_label }}" class="form-retorno-label">
+                                <i class="fa-regular fa-note-sticky"></i>
+                                <span>Motivo do Retorno</span>
+                            </label>
+                            {{ form.motivo_retorno }}
+                            {% if form.motivo_retorno.errors %}
+                                <div class="text-danger small mt-1">{{ form.motivo_retorno.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-light border fw-semibold" onclick="alternarTelaRetornoModal()">
+                            Voltar para Lista
+                        </button>
+                        <button type="submit" class="btn-salvar-retorno">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Salvar Retorno</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<div class="modal fade" id="modalConfirmarExclusao" tabindex="-1">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar exclusão</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                Deseja realmente excluir este retorno?
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+
+                <button type="button" id="confirmarExclusaoRetorno" class="btn btn-danger">
+                    Excluir
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>

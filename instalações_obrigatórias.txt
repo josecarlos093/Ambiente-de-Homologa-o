@@ -1,0 +1,3 @@
+0 = Instalação obrigatória
+
+ pip install -r requirements.txt

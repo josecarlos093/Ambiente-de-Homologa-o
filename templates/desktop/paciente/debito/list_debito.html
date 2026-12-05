@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Débitos do Paciente{% endblock %}
+{% block content %}
+
+<style>
+    /* Card principal com efeito de vidro */
+    .custom-card {
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        overflow: hidden;
+    }
+
+    /* Botão Voltar à Ficha (idêntico ao de Imagens) */
+    .btn-voltar-ficha {
+        background: #ffffff;
+        color: #004aad;
+        border: 1px solid #cbd5e1;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-voltar-ficha:hover {
+        background: #f1f5f9;
+        color: #004aad;
+        border-color: #004aad;
+        transform: translateY(-2px);
+    }
+
+    /* Badge do Paciente */
+    .patient-badge {
+        background: rgba(0, 74, 173, 0.08);
+        color: #004aad;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Cards de Resumo (KPIs) */
+    .kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .kpi-icon-blue {
+        background: rgba(0, 74, 173, 0.1);
+        color: #004aad;
+    }
+
+    .kpi-icon-green {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .kpi-icon-red {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+    }
+
+    /* Tabela */
+    .table thead th {
+        background: rgba(0, 74, 173, 0.04);
+        border-bottom: 1px solid #e2e8f0;
+        color: #004aad !important;
+    }
+
+    .table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(0, 74, 173, 0.02);
+    }
+
+    /* Botão de Ação (Detalhes) */
+    .btn-action-view {
+        background: #f1f5f9;
+        color: #004aad;
+        border: none;
+        padding: 7px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .btn-action-view:hover {
+        background: #004aad;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 74, 173, 0.25);
+    }
+
+    .tooltip-inner {
+        text-align: center;
+        font-size: 12px;
+        padding: 4px 8px;
+    }
+</style>
+
+<div class="container py-3">
+    <!-- Cabeçalho -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1">Débitos do paciente</h1>
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-muted small">Paciente:</span>
+                <span class="patient-badge">
+                    <i class="fa-solid fa-user-circle"></i>
+                    {{ paciente.nome }}
+                </span>
+            </div>
+        </div>
+
+        <a href="{% url 'ficha_paciente' paciente.pk %}" class="btn-voltar-ficha">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Voltar à Ficha</span>
+        </a>
+    </div>
+
+    <!-- Cards de Resumo -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm custom-card h-100">
+                <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.8px;">
+                            Total de débitos
+                        </span>
+                        <h4 class="fw-bold text-dark mb-0">
+                            R$ {{ total_debitos|floatformat:2 }}
+                        </h4>
+                    </div>
+                    <div class="kpi-icon kpi-icon-blue">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm custom-card h-100">
+                <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.8px;">
+                            Total pago
+                        </span>
+                        <h4 class="fw-bold text-success mb-0">
+                            R$ {{ total_pago|floatformat:2 }}
+                        </h4>
+                    </div>
+                    <div class="kpi-icon kpi-icon-green">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm custom-card h-100">
+                <div class="card-body p-4 d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.8px;">
+                            Total pendente
+                        </span>
+                        <h4 class="fw-bold text-danger mb-0">
+                            R$ {{ total_pendente|floatformat:2 }}
+                        </h4>
+                    </div>
+                    <div class="kpi-icon kpi-icon-red">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela de Histórico -->
+    <div class="card border-0 shadow-sm custom-card">
+        <div class="card-header bg-transparent border-bottom px-4 py-3">
+            <h5 class="fw-bold text-dark mb-0" style="font-size: 1rem;">Histórico de débitos</h5>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4 py-3 text-uppercase text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 1px;">Orçamento</th>
+                            <th class="py-3 text-uppercase text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 1px;">Data</th>
+                            <th class="py-3 text-uppercase text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 1px;">Valor</th>
+                            <th class="py-3 text-uppercase text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 1px;">Status</th>
+                            <th class="py-3 text-uppercase text-muted fw-bold text-end pe-4" style="font-size: 0.75rem; letter-spacing: 1px;">Ação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for debito in debitos %}
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <span class="fw-semibold text-dark">{{ debito.orcamento.descricao }}</span>
+                            </td>
+
+                            <td class="py-3 text-muted">
+                                {{ debito.criado_em|date:"d/m/Y" }}
+                            </td>
+
+                            <td class="py-3 fw-semibold text-dark">
+                                R$ {{ debito.valor_total|floatformat:2 }}
+                            </td>
+
+                            <td class="py-3">
+                                {% if debito.status == 'PAGO' %}
+                                    <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle rounded-pill fw-normal px-3 py-1">
+                                        Pago
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill fw-normal px-3 py-1">
+                                        Pendente
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end pe-4 py-3">
+                                <a href="{% url 'paciente_detalhe_debito' paciente.id debito.id %}"
+                                   class="btn-action-view"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   data-bs-title="Ver detalhes do débito">
+                                    <i class="fa-solid fa-eye"></i>
+                                    <span>Detalhes</span>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="py-4 text-center">
+                                    <i class="fa-solid fa-folder-open fs-1 text-warning mb-3"></i>
+                                    <p class="text-muted fw-medium mb-0">Este paciente ainda não possui débitos.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
+{% endblock %}

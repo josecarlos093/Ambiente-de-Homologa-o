@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Link da Anamnese Gerado{% endblock %}
+{% block content %}
+
+<style>
+    /* Card principal com efeito de vidro */
+    .custom-card {
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(226, 232, 240, 0.85);
+        box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.08),
+                    0 4px 12px rgba(0, 74, 173, 0.04);
+        overflow: hidden;
+    }
+
+    /* Ícone de destaque */
+    .link-hero-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: rgba(16, 185, 129, 0.12);
+        color: #10b981;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        margin-bottom: 18px;
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.05);
+    }
+
+    /* Caixa do link */
+    .link-share-box {
+        background: rgba(0, 74, 173, 0.03);
+        border: 1px dashed rgba(0, 74, 173, 0.35);
+        border-radius: 14px;
+        padding: 18px;
+        text-align: left;
+    }
+
+    .info-label {
+        font-size: 0.72rem;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: #004aad;
+        display: block;
+    }
+
+    .link-input {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 11px 14px;
+        font-size: 13.5px;
+        color: #1e293b;
+        font-family: monospace;
+    }
+
+    .link-input:focus {
+        border-color: #004aad;
+        box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.15);
+        outline: none;
+    }
+
+    /* Botões de ação */
+    .btn-copiar-link {
+        background: #004aad;
+        color: #ffffff;
+        border: none;
+        padding: 11px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 4px 10px rgba(0, 74, 173, 0.2);
+    }
+
+    .btn-copiar-link:hover {
+        background: #003580;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(0, 74, 173, 0.28);
+    }
+
+    .btn-whatsapp-link {
+        background: #10b981;
+        color: #ffffff;
+        border: none;
+        padding: 11px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        white-space: nowrap;
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.22);
+    }
+
+    .btn-whatsapp-link:hover {
+        background: #059669;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-voltar-ficha {
+        background: #ffffff;
+        color: #004aad;
+        border: 1px solid #cbd5e1;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-voltar-ficha:hover {
+        background: #f1f5f9;
+        color: #004aad;
+        border-color: #004aad;
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="container py-5" style="max-width: 680px;">
+
+    <div class="card border-0 custom-card p-4 p-md-5 text-center">
+
+        <div>
+            <div class="link-hero-icon">
+                <i class="fa-solid fa-link"></i>
+            </div>
+        </div>
+
+        <h1 class="h3 fw-bold text-dark mb-2">
+            Link gerado com sucesso!
+        </h1>
+
+        <p class="text-muted mb-4" style="font-size: 0.95rem;">
+            Copie o endereço abaixo ou envie diretamente pelo WhatsApp para que o paciente responda a anamnese.
+        </p>
+
+        <!-- Caixa de Compartilhamento -->
+        <div class="link-share-box mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="info-label">
+                    <i class="fa-solid fa-share-nodes me-1"></i> Link exclusivo do paciente
+                </span>
+                <span id="feedbackCopia" class="badge bg-success-subtle text-success-emphasis border border-success-subtle rounded-pill d-none">
+                    <i class="fa-solid fa-check me-1"></i>Link copiado!
+                </span>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row gap-2">
+                <input type="text"
+                       class="form-control link-input"
+                       value="{{ link }}"
+                       id="linkPaciente"
+                       readonly>
+
+                <button type="button"
+                        class="btn-copiar-link"
+                        onclick="copiarLink()">
+                    <i class="fa-regular fa-copy"></i>
+                    <span id="textoBtnCopiar">Copiar</span>
+                </button>
+
+                <a href="#"
+                   id="btnWhatsappLink"
+                   target="_blank"
+                   class="btn-whatsapp-link">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    <span>WhatsApp</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Rodapé com botão de retorno -->
+        <div class="d-flex justify-content-center gap-2 pt-2">
+            {% if preenchimento %}
+                <a href="{% url 'lista' preenchimento.paciente.pk %}" class="btn-voltar-ficha">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Voltar para a lista</span>
+                </a>
+                <a href="{% url 'detalhes' preenchimento.pk %}" class="btn-voltar-ficha">
+                    <i class="fa-regular fa-eye"></i>
+                    <span>Ver detalhes</span>
+                </a>
+            {% elif paciente %}
+                <a href="{% url 'lista' paciente.pk %}" class="btn-voltar-ficha">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Voltar para a lista</span>
+                </a>
+            {% else %}
+                <a href="javascript:history.back()" class="btn-voltar-ficha">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Voltar</span>
+                </a>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const campo = document.getElementById('linkPaciente');
+        const btnWhatsapp = document.getElementById('btnWhatsappLink');
+
+        if (campo && btnWhatsapp && campo.value) {
+            const mensagem = encodeURIComponent(
+                `Olá! Por favor, preencha sua ficha de anamnese através do link: ${campo.value}`
+            );
+            btnWhatsapp.href = `https://wa.me/?text=${mensagem}`;
+        }
+    });
+
+    function copiarLink() {
+        const campo = document.getElementById('linkPaciente');
+        const feedback = document.getElementById('feedbackCopia');
+        const textoBtn = document.getElementById('textoBtnCopiar');
+
+        if (!campo) return;
+
+        campo.select();
+        campo.setSelectionRange(0, 99999);
+
+        navigator.clipboard.writeText(campo.value).then(() => {
+            if (feedback) feedback.classList.remove('d-none');
+            if (textoBtn) textoBtn.textContent = 'Copiado!';
+
+            setTimeout(() => {
+                if (feedback) feedback.classList.add('d-none');
+                if (textoBtn) textoBtn.textContent = 'Copiar';
+            }, 2500);
+        });
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,117 @@
+<style>
+    .modal-delete-header {
+        padding: 20px 24px 16px;
+        background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+        border-bottom: 1px solid #fee2e2 !important;
+    }
+
+    .avatar-icon-delete {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(220, 38, 38, 0.1);
+        color: #dc2626;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.15);
+    }
+
+    .btn-close-custom {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background-color: #f1f5f9;
+        opacity: 0.8;
+        transition: all 0.2s ease;
+    }
+
+    .btn-close-custom:hover {
+        opacity: 1;
+        background-color: #e2e8f0;
+    }
+
+    .modal-footer-custom {
+        background: #f8fafc;
+        border-top: 1px solid #f1f5f9 !important;
+        padding: 14px 24px;
+    }
+
+    .btn-cancelar {
+        background: #ffffff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 20px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-cancelar:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-color: #94a3b8;
+    }
+
+    .btn-deletar {
+        background: #dc2626;
+        color: #ffffff;
+        border: none;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 22px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-deletar:hover {
+        background: #b91c1c;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+    }
+</style>
+
+<!-- Header do Modal -->
+<div class="modal-header modal-delete-header border-0">
+    <div class="d-flex align-items-center gap-3">
+        <div class="avatar-icon-delete">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+            <h5 class="modal-title fw-bold text-danger mb-0">Excluir Pergunta</h5>
+            <span class="text-muted small">Esta ação não poderá ser desfeita</span>
+        </div>
+    </div>
+    <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<!-- Formulário de Confirmação -->
+<form method="post" action="{% url 'delete_pergunta_anamnese' object.pk %}">
+    {% csrf_token %}
+
+    <div class="modal-body p-4 text-center">
+        <p class="text-secondary mb-2">Tem certeza que deseja excluir permanentemente a pergunta:</p>
+        
+        <div class="bg-light p-3 rounded-3 border fw-bold text-dark fs-6 text-break mb-3">
+            {{ object.pergunta }}
+        </div>
+
+        <p class="text-muted small mb-0">
+            <i class="fa-solid fa-circle-info me-1 text-warning"></i> 
+            A exclusão removerá esta pergunta do formulário. Respostas antigas registradas em anamneses já preenchidas podem ser afetadas.
+        </p>
+    </div>
+
+    <!-- Rodapé do Modal -->
+    <div class="modal-footer modal-footer-custom border-0 d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">
+            Cancelar
+        </button>
+        <button type="submit" class="btn btn-deletar">
+            <i class="fa-solid fa-trash-can me-1"></i> Confirmar Exclusão
+        </button>
+    </div>
+</form>

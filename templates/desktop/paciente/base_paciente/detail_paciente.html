@@ -1,0 +1,1094 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}
+Clínica Sorriso & Cia - Sobre o Paciente
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root {
+    --primary: #0284c7;
+    --primary-hover: #0369a1;
+    --primary-light: #e0f2fe;
+    --primary-surface: #f0f9ff;
+    
+    --text-dark: #0f172a;
+    --text-main: #334155;
+    --text-muted: #64748b;
+    
+    --bg-page: #f8fafc;
+    --bg-card: #ffffff;
+    --border-color: #e2e8f0;
+    
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --warning: #d97706;
+    --warning-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
+    --shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  }
+
+  body {
+    background-color: var(--bg-page);
+  }
+
+  .sobre-paciente {
+    max-width: 1240px;
+    margin: 24px auto 48px;
+    padding: 0 24px;
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Cabeçalho da página */
+  .pagina-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .pagina-cabecalho h1 {
+    font-size: 1.75rem;
+    color: var(--text-dark);
+    margin: 0 0 4px 0;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .pagina-cabecalho p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .btn-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-main);
+    text-decoration: none;
+    background: var(--bg-card);
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-voltar:hover {
+    background: var(--primary-surface);
+    color: var(--primary);
+    border-color: #bae6fd;
+    transform: translateY(-1px);
+  }
+
+  /* Perfil Resumo - Hero Card */
+  .perfil-resumo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 32px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  .perfil-resumo::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--primary) 0%, #38bdf8 100%);
+  }
+
+  .foto-container {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .foto-paciente {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-surface);
+    border: 4px solid #fff;
+    box-shadow: 0 0 0 2px var(--border-color);
+  }
+
+  .foto-paciente img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .foto-paciente i {
+    font-size: 42px;
+    color: #94a3b8;
+  }
+
+  .resumo-dados {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .resumo-dados h2 {
+    margin: 0 0 12px 0;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    letter-spacing: -0.01em;
+  }
+
+  .resumo-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+  }
+
+  .resumo-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+
+  .resumo-meta i {
+    color: var(--primary);
+    font-size: 0.95rem;
+  }
+
+  .etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .status.ativo {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .status.inativo {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: var(--text-main);
+    border: 1px solid #e2e8f0;
+  }
+
+  .etiqueta-cor {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* Layout Principal: 2 Colunas (Dados do Paciente | Consultas) */
+  .sobre-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* Cards Principais */
+  .info-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease;
+  }
+
+  .info-card:hover {
+    box-shadow: var(--shadow-hover);
+  }
+
+  .card-consultas {
+    position: sticky;
+    top: 24px;
+  }
+
+  .info-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border-color);
+    background: #ffffff;
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+  }
+
+  .info-card-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .icone-secao {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-surface);
+    color: var(--primary);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .info-card-header h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 750;
+    color: var(--text-dark);
+  }
+
+  .info-card-header p {
+    margin: 2px 0 0 0;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+  }
+
+  .contador-badge {
+    background: var(--primary-surface);
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid #bae6fd;
+  }
+
+  .info-card-body {
+    padding: 24px;
+  }
+
+  /* Subseções internas do Card Único do Paciente */
+  .subsecao-dados {
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .subsecao-dados:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .subsecao-titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--primary-hover);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .subsecao-titulo i {
+    font-size: 0.9rem;
+    color: var(--primary);
+  }
+
+  .dados-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+  }
+
+  .dado {
+    min-width: 0;
+  }
+
+  .dado-completo {
+    grid-column: 1 / -1;
+  }
+
+  .dado-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .dado-valor {
+    display: block;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+
+  .dado-valor.vazio {
+    color: #94a3b8;
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  /* Responsáveis dentro do card único */
+  .responsavel-item {
+    padding: 16px;
+    background: var(--bg-page);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-bottom: 14px;
+  }
+
+  .responsavel-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .responsavel-titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .responsavel-avatar {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--primary-surface);
+    color: var(--primary);
+    font-size: 0.85rem;
+  }
+
+  .responsavel-titulo h4 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  /* Card de Consultas (Agendamentos) */
+  .agendamentos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 750px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .agendamentos-lista::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .agendamentos-lista::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
+
+  .agendamento-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    background: var(--bg-page);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+  }
+
+  .agendamento-item:hover {
+    background: #ffffff;
+    border-color: #bae6fd;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .agendamento-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .agendamento-quando {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  .agendamento-quando span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .agendamento-quando i {
+    color: var(--primary);
+    font-size: 0.88rem;
+  }
+
+  .agendamento-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    background: var(--primary-light);
+    color: var(--primary-hover);
+  }
+
+  .agendamento-status.concluido,
+  .agendamento-status.realizado,
+  .agendamento-status.confirmado {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .agendamento-status.pendente,
+  .agendamento-status.agendado {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .agendamento-status.cancelado,
+  .agendamento-status.faltou {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .agendamento-detalhes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .sem-dados {
+    padding: 20px;
+    text-align: center;
+    color: var(--text-muted);
+    background: var(--bg-page);
+    border-radius: var(--radius-md);
+    font-size: 0.88rem;
+    border: 1px dashed var(--border-color);
+  }
+
+  .sem-dados i {
+    margin-right: 6px;
+  }
+
+  /* Responsividade */
+  @media (max-width: 960px) {
+    .sobre-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .card-consultas {
+      position: static;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .sobre-paciente {
+      padding: 0 16px 32px;
+      margin-top: 16px;
+    }
+
+    .perfil-resumo {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 24px 20px;
+    }
+
+    .resumo-meta,
+    .etiquetas {
+      justify-content: center;
+    }
+
+    .pagina-cabecalho {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .btn-voltar {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .dados-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .dado-completo {
+      grid-column: auto;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sobre-paciente">
+
+  <!-- Cabeçalho da página -->
+  <div class="pagina-cabecalho">
+    <div>
+      <h1>Sobre o paciente</h1>
+      <p>Informações cadastrais e histórico de consultas do paciente.</p>
+    </div>
+
+    <a href="{% url 'ficha_paciente' paciente.pk %}" class="btn-voltar">
+      <i class="fas fa-arrow-left"></i>
+      Voltar à ficha
+    </a>
+  </div>
+
+  <!-- Resumo do paciente -->
+  <section class="perfil-resumo">
+    <div class="foto-container">
+      <div class="foto-paciente">
+        {% if paciente.foto %}
+          <img src="{{ paciente.foto.url }}" alt="Foto de {{ paciente.nome }}">
+        {% else %}
+          <i class="fas fa-user"></i>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="resumo-dados">
+      <h2>{{ paciente.nome }}</h2>
+
+      <div class="resumo-meta">
+        <span>
+          <i class="fas fa-fingerprint"></i>
+          Prontuário: <strong>{{ paciente.numero_prontuario|default:"Não informado" }}</strong>
+        </span>
+
+        <span>
+          <i class="fas fa-birthday-cake"></i>
+          {% if paciente.idade %}{{ paciente.idade }} anos{% else %}Idade não informada{% endif %}
+        </span>
+
+        <span>
+          <i class="fas fa-venus-mars"></i>
+          {{ paciente.get_sexo_display|default:"Não informado" }}
+        </span>
+      </div>
+
+      <div class="etiquetas">
+        <span class="status {{ paciente.ativo }}">
+          <i class="fas fa-circle" style="font-size: 6px;"></i>
+          {{ paciente.get_ativo_display }}
+        </span>
+
+        {% for etiqueta in paciente.etiquetas.all %}
+          <span class="etiqueta">
+            <span class="etiqueta-cor" style="background-color: {{ etiqueta.cor }};"></span>
+            {{ etiqueta.nome }}
+          </span>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Grid de 2 Colunas: Card Único de Dados (Esquerda) + Consultas (Direita) -->
+  <div class="sobre-grid">
+
+    <!-- COLUNA 1: Card Único com todos os dados do paciente -->
+    <section class="info-card">
+      <div class="info-card-header">
+        <div class="info-card-header-left">
+          <div class="icone-secao">
+            <i class="fas fa-user-check"></i>
+          </div>
+          <div>
+            <h3>Dados do paciente</h3>
+            <p>Cadastro completo, documentos, endereço e responsáveis</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card-body">
+
+        <!-- 1. Dados Pessoais -->
+        <div class="subsecao-dados">
+          <h4 class="subsecao-titulo">
+            <i class="fas fa-id-badge"></i>
+            Dados pessoais
+          </h4>
+
+          <div class="dados-grid">
+            <div class="dado dado-completo">
+              <span class="dado-label">Nome completo</span>
+              <span class="dado-valor {% if not paciente.nome %}vazio{% endif %}">
+                {{ paciente.nome|default:"Não informado" }}
+              </span>
+            </div>
+
+            <div class="dado">
+              <span class="dado-label">Data de nascimento</span>
+              <span class="dado-valor {% if not paciente.data_nascimento %}vazio{% endif %}">
+                {% if paciente.data_nascimento %}
+                  {{ paciente.data_nascimento|date:"d/m/Y" }}
+                {% else %}
+                  Não informado
+                {% endif %}
+              </span>
+            </div>
+
+            <div class="dado">
+              <span class="dado-label">Idade</span>
+              <span class="dado-valor {% if not paciente.data_nascimento %}vazio{% endif %}">
+                {% if paciente.data_nascimento %}
+                  {{ paciente.idade }} anos
+                {% else %}
+                  Não informado
+                {% endif %}
+              </span>
+            </div>
+
+            <div class="dado">
+              <span class="dado-label">Sexo</span>
+              <span class="dado-valor {% if not paciente.get_sexo_display %}vazio{% endif %}">
+                {{ paciente.get_sexo_display|default:"Não informado" }}
+              </span>
+            </div>
+
+            <div class="dado">
+              <span class="dado-label">Número do prontuário</span>
+              <span class="dado-valor {% if not paciente.numero_prontuario %}vazio{% endif %}">
+                {{ paciente.numero_prontuario|default:"Não informado" }}
+              </span>
+            </div>
+
+            <div class="dado dado-completo">
+              <span class="dado-label">Tipo de documento</span>
+              <span class="dado-valor {% if not paciente.get_tipo_documento_display %}vazio{% endif %}">
+                {{ paciente.get_tipo_documento_display|default:"Não informado" }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Contato -->
+        <div class="subsecao-dados">
+          <h4 class="subsecao-titulo">
+            <i class="fas fa-address-book"></i>
+            Contato
+          </h4>
+
+          <div class="dados-grid">
+            <div class="dado">
+              <span class="dado-label">Celular</span>
+              <span class="dado-valor {% if not paciente.celular_formatado %}vazio{% endif %}">
+                {{ paciente.celular_formatado|default:"Não informado" }}
+              </span>
+            </div>
+
+            <div class="dado">
+              <span class="dado-label">Como chegou à clínica</span>
+              <span class="dado-valor {% if not paciente.como_chegou_paciente %}vazio{% endif %}">
+                {{ paciente.como_chegou_paciente|default:"Não informado" }}
+              </span>
+            </div>
+
+            <div class="dado dado-completo">
+              <span class="dado-label">E-mail</span>
+              <span class="dado-valor {% if not paciente.email %}vazio{% endif %}">
+                {{ paciente.email|default:"Não informado" }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Documentação -->
+        {% if paciente.tipo_documento == "b" %}
+          <div class="subsecao-dados">
+            <h4 class="subsecao-titulo">
+              <i class="fas fa-id-card"></i>
+              Documentação brasileira
+            </h4>
+
+            {% if paciente.documento_brasil %}
+              <div class="dados-grid">
+                <div class="dado">
+                  <span class="dado-label">CPF</span>
+                  <span class="dado-valor {% if not paciente.cpf_formatado %}vazio{% endif %}">
+                    {{ paciente.cpf_formatado|default:"Não informado" }}
+                  </span>
+                </div>
+
+                <div class="dado">
+                  <span class="dado-label">RG</span>
+                  <span class="dado-valor {% if not paciente.documento_brasil.rg %}vazio{% endif %}">
+                    {{ paciente.documento_brasil.rg|default:"Não informado" }}
+                  </span>
+                </div>
+
+                <div class="dado dado-completo">
+                  <span class="dado-label">CPF do responsável</span>
+                  <span class="dado-valor {% if not paciente.documento_brasil.cpf_responsavel %}vazio{% endif %}">
+                    {{ paciente.documento_brasil.cpf_responsavel|default:"Não informado" }}
+                  </span>
+                </div>
+              </div>
+            {% else %}
+              <div class="sem-dados">
+                Documentação brasileira não cadastrada.
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if paciente.tipo_documento == "e" %}
+          <div class="subsecao-dados">
+            <h4 class="subsecao-titulo">
+              <i class="fas fa-passport"></i>
+              Documentação estrangeira
+            </h4>
+
+            {% if paciente.documento_estrangeiro %}
+              <div class="dados-grid">
+                <div class="dado">
+                  <span class="dado-label">Documento</span>
+                  <span class="dado-valor {% if not paciente.documento_estrangeiro.documento %}vazio{% endif %}">
+                    {{ paciente.documento_estrangeiro.documento|default:"Não informado" }}
+                  </span>
+                </div>
+
+                <div class="dado">
+                  <span class="dado-label">País de origem</span>
+                  <span class="dado-valor {% if not paciente.documento_estrangeiro.pais_origem %}vazio{% endif %}">
+                    {{ paciente.documento_estrangeiro.pais_origem|default:"Não informado" }}
+                  </span>
+                </div>
+
+                <div class="dado dado-completo">
+                  <span class="dado-label">Documento do responsável</span>
+                  <span class="dado-valor {% if not paciente.documento_estrangeiro.documento_responsavel %}vazio{% endif %}">
+                    {{ paciente.documento_estrangeiro.documento_responsavel|default:"Não informado" }}
+                  </span>
+                </div>
+              </div>
+            {% else %}
+              <div class="sem-dados">
+                Documentação estrangeira não cadastrada.
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <!-- 4. Endereço -->
+        {% if paciente.tipo_documento == "b" and paciente.documento_brasil %}
+          <div class="subsecao-dados">
+            <h4 class="subsecao-titulo">
+              <i class="fas fa-map-marker-alt"></i>
+              Endereço
+            </h4>
+
+            <div class="dados-grid">
+              <div class="dado">
+                <span class="dado-label">CEP</span>
+                <span class="dado-valor {% if not paciente.documento_brasil.cep %}vazio{% endif %}">
+                  {{ paciente.documento_brasil.cep|default:"Não informado" }}
+                </span>
+              </div>
+
+              <div class="dado">
+                <span class="dado-label">Estado</span>
+                <span class="dado-valor {% if not paciente.documento_brasil.get_estado_display %}vazio{% endif %}">
+                  {{ paciente.documento_brasil.get_estado_display|default:"Não informado" }}
+                </span>
+              </div>
+
+              <div class="dado dado-completo">
+                <span class="dado-label">Rua</span>
+                <span class="dado-valor {% if not paciente.documento_brasil.rua %}vazio{% endif %}">
+                  {{ paciente.documento_brasil.rua|default:"Não informado" }}
+                </span>
+              </div>
+
+              <div class="dado">
+                <span class="dado-label">Número</span>
+                <span class="dado-valor {% if not paciente.documento_brasil.numero %}vazio{% endif %}">
+                  {{ paciente.documento_brasil.numero|default:"Não informado" }}
+                </span>
+              </div>
+
+              <div class="dado">
+                <span class="dado-label">Complemento</span>
+                <span class="dado-valor {% if not paciente.documento_brasil.complemento %}vazio{% endif %}">
+                  {{ paciente.documento_brasil.complemento|default:"Não informado" }}
+                </span>
+              </div>
+
+              <div class="dado">
+                <span class="dado-label">Bairro</span>
+                <span class="dado-valor {% if not paciente.documento_brasil.bairro %}vazio{% endif %}">
+                  {{ paciente.documento_brasil.bairro|default:"Não informado" }}
+                </span>
+              </div>
+
+              <div class="dado">
+                <span class="dado-label">Cidade</span>
+                <span class="dado-valor {% if not paciente.documento_brasil.cidade %}vazio{% endif %}">
+                  {{ paciente.documento_brasil.cidade|default:"Não informado" }}
+                </span>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if paciente.tipo_documento == "e" and paciente.documento_estrangeiro %}
+          <div class="subsecao-dados">
+            <h4 class="subsecao-titulo">
+              <i class="fas fa-map-marker-alt"></i>
+              Endereço
+            </h4>
+
+            <div class="dados-grid">
+              <div class="dado dado-completo">
+                <span class="dado-label">Rua</span>
+                <span class="dado-valor {% if not paciente.documento_estrangeiro.rua %}vazio{% endif %}">
+                  {{ paciente.documento_estrangeiro.rua|default:"Não informado" }}
+                </span>
+              </div>
+
+              <div class="dado">
+                <span class="dado-label">Número</span>
+                <span class="dado-valor {% if not paciente.documento_estrangeiro.numero %}vazio{% endif %}">
+                  {{ paciente.documento_estrangeiro.numero|default:"Não informado" }}
+                </span>
+              </div>
+
+              <div class="dado">
+                <span class="dado-label">Complemento</span>
+                <span class="dado-valor {% if not paciente.documento_estrangeiro.complemento %}vazio{% endif %}">
+                  {{ paciente.documento_estrangeiro.complemento|default:"Não informado" }}
+                </span>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- 5. Plano do paciente -->
+        <div class="subsecao-dados">
+          <h4 class="subsecao-titulo">
+            <i class="fas fa-file-medical"></i>
+            Plano do paciente
+          </h4>
+
+          <div class="dados-grid">
+            <div class="dado dado-completo">
+              <span class="dado-label">Plano cadastrado</span>
+              <span class="dado-valor {% if not paciente.plano_paciente %}vazio{% endif %}">
+                {{ paciente.plano_paciente|default:"Nenhum plano cadastrado" }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Responsáveis -->
+        <div class="subsecao-dados">
+          <h4 class="subsecao-titulo">
+            <i class="fas fa-users"></i>
+            Responsáveis
+          </h4>
+
+          {% for responsavel in paciente.responsaveis.all %}
+            <div class="responsavel-item">
+              <div class="responsavel-titulo">
+                <div class="responsavel-avatar">
+                  <i class="fas fa-user"></i>
+                </div>
+                <h4>{{ responsavel.nome }}</h4>
+              </div>
+
+              <div class="dados-grid">
+                <div class="dado">
+                  <span class="dado-label">Data de nascimento</span>
+                  <span class="dado-valor {% if not responsavel.data_nascimento %}vazio{% endif %}">
+                    {% if responsavel.data_nascimento %}
+                      {{ responsavel.data_nascimento|date:"d/m/Y" }}
+                    {% else %}
+                      Não informado
+                    {% endif %}
+                  </span>
+                </div>
+
+                <div class="dado">
+                  <span class="dado-label">Celular</span>
+                  <span class="dado-valor {% if not responsavel.celular %}vazio{% endif %}">
+                    {{ responsavel.celular|default:"Não informado" }}
+                  </span>
+                </div>
+
+                <div class="dado dado-completo">
+                  <span class="dado-label">E-mail</span>
+                  <span class="dado-valor {% if not responsavel.email %}vazio{% endif %}">
+                    {{ responsavel.email|default:"Não informado" }}
+                  </span>
+                </div>
+
+                <div class="dado dado-completo">
+                  <span class="dado-label">Observação</span>
+                  <span class="dado-valor {% if not responsavel.observacao and not responsavel.obsevacao %}vazio{% endif %}">
+                    {{ responsavel.observacao|default:responsavel.obsevacao|default:"Nenhuma observação" }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          {% empty %}
+            <div class="sem-dados">
+              <i class="fas fa-info-circle"></i>
+              Nenhum responsável cadastrado para este paciente.
+            </div>
+          {% endfor %}
+        </div>
+
+      </div>
+    </section>
+
+    <!-- COLUNA 2: Card de Consultas (Agendamentos) -->
+    <section class="info-card card-consultas">
+      <div class="info-card-header">
+        <div class="info-card-header-left">
+          <div class="icone-secao">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <div>
+            <h3>Consultas</h3>
+            <p>Histórico de agendamentos e atendimentos</p>
+          </div>
+        </div>
+
+        {% if historico_agendamentos %}
+          <span class="contador-badge">{{ historico_agendamentos|length }}</span>
+        {% endif %}
+      </div>
+
+      <div class="info-card-body">
+        {% if historico_agendamentos %}
+          <div class="agendamentos-lista">
+            {% for agendamento in historico_agendamentos %}
+              <div class="agendamento-item">
+
+                <div class="agendamento-topo">
+                  <div class="agendamento-quando">
+                    <span>
+                      <i class="fas fa-calendar-day"></i>
+                      {{ agendamento.data|date:"d/m/Y" }}
+                    </span>
+                    <span>
+                      <i class="fas fa-clock"></i>
+                      {{ agendamento.horario_inicio|time:"H:i" }}
+                    </span>
+                  </div>
+
+                  <span class="agendamento-status {{ agendamento.status|lower }}">
+                    <i class="fas fa-circle" style="font-size: 6px;"></i>
+                    {{ agendamento.get_status_display }}
+                  </span>
+                </div>
+
+                <div class="agendamento-detalhes">
+                  <div class="dado">
+                    <span class="dado-label">Dentista</span>
+                    <span class="dado-valor {% if not agendamento.dentista %}vazio{% endif %}">
+                      {{ agendamento.dentista|default:"Não informado" }}
+                    </span>
+                  </div>
+
+                  <div class="dado">
+                    <span class="dado-label">Observações</span>
+                    <span class="dado-valor {% if not agendamento.observacoes %}vazio{% endif %}">
+                      {{ agendamento.observacoes|default:"Não informado" }}
+                    </span>
+                  </div>
+                </div>
+
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="sem-dados">
+            <i class="fas fa-calendar-times"></i>
+            Este paciente ainda não possui consultas registradas.
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}

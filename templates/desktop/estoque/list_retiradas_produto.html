@@ -1,0 +1,196 @@
+<style>
+    .modal-retiradas-header {
+        padding: 20px 24px 16px;
+        background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    .avatar-icon-history {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(0, 74, 173, 0.08);
+        color: #004aad;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        box-shadow: inset 0 0 0 1px rgba(0, 74, 173, 0.12);
+    }
+
+    .badge-qty-retirada {
+        background: rgba(220, 38, 38, 0.1);
+        color: #dc2626;
+        border: 1px solid rgba(220, 38, 38, 0.2);
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .table-retiradas thead th {
+        background: rgba(0, 74, 173, 0.04);
+        border-bottom: 1px solid #e2e8f0;
+        color: #004aad !important;
+        font-size: 0.72rem;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        font-weight: 700;
+        padding: 12px 16px;
+    }
+
+    .table-retiradas tbody td {
+        padding: 12px 16px;
+        font-size: 13px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .table-retiradas tbody tr:hover {
+        background: rgba(0, 74, 173, 0.02);
+    }
+
+    .btn-close-custom {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background-color: #f1f5f9;
+        opacity: 0.8;
+        transition: all 0.2s ease;
+    }
+
+    .btn-close-custom:hover {
+        opacity: 1;
+        background-color: #e2e8f0;
+    }
+
+    .modal-footer-custom {
+        background: #f8fafc;
+        border-top: 1px solid #f1f5f9 !important;
+        padding: 14px 24px;
+    }
+
+    .btn-fechar {
+        background: #ffffff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 8px 20px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-fechar:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-color: #94a3b8;
+    }
+
+    .empty-state-modal {
+        padding: 36px 20px;
+    }
+
+    .user-info-text {
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .user-info-subtext {
+        font-size: 11px;
+        color: #94a3b8;
+    }
+</style>
+
+<!-- Header do Modal -->
+<div class="modal-header modal-retiradas-header border-0">
+    <div class="d-flex align-items-center gap-3">
+        <div class="avatar-icon-history">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+        <div>
+            <h5 class="modal-title fw-bold text-dark mb-0" id="modalPequenoLabel">Histórico de Retiradas</h5>
+            <span class="text-muted small">Registros de saídas de produto do estoque</span>
+        </div>
+    </div>
+    <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+
+<!-- Corpo do Modal -->
+<div class="modal-body p-0">
+    {% if retiradas %}
+        <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+            <table class="table table-hover align-middle table-retiradas mb-0">
+                <thead class="sticky-top">
+                    <tr>
+                        <th class="ps-4">Produto</th>
+                        <th class="text-center">Qtd.</th>
+                        <th>Retirado por</th>
+                        <th class="pe-4">Autorizado por</th>
+                        <th class="ps-4">Data</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for retirada in retiradas %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-semibold text-dark">
+                                    {{ retirada.produto.nome }}
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge-qty-retirada">
+                                    <i class="fa-solid fa-arrow-down-long"></i> {{ retirada.quantidade_retirada }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="user-info-text">
+                                    {{ retirada.retirado_por.get_full_name|default:retirada.retirado_por.username }}
+                                </div>
+                            </td>
+                            <td class="pe-4">
+                                {% if retirada.autorizado_por %}
+                                    <div class="user-info-text">
+                                        {{ retirada.autorizado_por.get_full_name|default:retirada.autorizado_por.username }}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted fst-italic small">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td class="ps-4">
+                                <div class="fw-semibold text-dark">
+                                    {{ retirada.data_retirada|date:"d/m/Y" }}
+                                </div>
+                                <small class="text-muted">
+                                    {{ retirada.data_retirada|date:"H:i" }}
+                                </small>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state-modal text-center">
+            <div class="avatar-icon-history mx-auto mb-3" style="width: 56px; height: 56px; font-size: 24px;">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h6 class="fw-bold text-dark mb-1">Nenhuma retirada registrada</h6>
+            <p class="text-muted small mb-0">Este produto ainda não possui movimentações de saída.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Rodapé do Modal -->
+<div class="modal-footer modal-footer-custom border-0 d-flex justify-content-between align-items-center">
+    <div class="text-muted small">
+        {% if retiradas %}
+            Total de registros: <strong>{{ retiradas|length }}</strong>
+        {% endif %}
+    </div>
+    <button type="button" class="btn btn-fechar" data-bs-dismiss="modal">
+        <i class="fa-solid fa-xmark me-1"></i> Fechar
+    </button>
+</div>

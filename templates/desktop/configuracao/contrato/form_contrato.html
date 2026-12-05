@@ -1,0 +1,612 @@
+<style>
+/* ===== VOLTANDO AO ESTILO AMPLO E PROFISSIONAL ===== */
+.contract-wrapper {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    align-items: stretch;
+    background-color: transparent;
+    min-height: 100vh;
+}
+
+@media (max-width: 991.98px) {
+    .contract-wrapper {
+        flex-direction: column;
+        padding: 12px;
+    }
+    .contract-sidebar {
+        width: 100% !important;
+        min-width: 100% !important;
+    }
+}
+
+/* Sidebar com tags centralizadas e sólidas */
+.contract-sidebar {
+    width: 280px;
+    min-width: 280px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px 18px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    text-align: center;
+}
+
+.contract-sidebar > h3 {
+    font-size: 16px;
+    margin: 0 0 10px 0;
+    font-weight: 700;
+    color: #004aad;
+    border-bottom: 2px solid rgba(0, 74, 173, 0.12);
+    padding-bottom: 8px;
+}
+
+.contract-sidebar > p {
+    font-size: 12.5px;
+    color: #475569;
+    background: rgba(255, 122, 0, 0.08);
+    border: 1px solid rgba(255, 122, 0, 0.25);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 12px 0 16px 0;
+    line-height: 1.4;
+}
+
+#sec-contratante,
+#sec-contratada,
+#sec-custos {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 10px;
+    margin-bottom: 14px;
+}
+
+#sec-custos {
+    margin-bottom: 0;
+}
+
+.contract-sidebar #tag-list h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin: 0 0 10px 0;
+    font-weight: 700;
+    color: #004aad;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 6px;
+}
+
+.tag-item {
+    display: block;
+    background: linear-gradient(135deg, #004aad 0%, #005fd1 100%);
+    color: white;
+    padding: 9px 10px;
+    border-radius: 8px;
+    margin: 7px auto;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: grab;
+    width: 94%;
+    user-select: none;
+    -webkit-user-drag: element;
+    box-shadow: 0 2px 6px rgba(0, 74, 173, 0.16);
+    transition: all 0.18s ease;
+}
+
+.tag-item:last-child {
+    margin-bottom: 0;
+}
+
+.tag-item:hover {
+    background: linear-gradient(135deg, #ff7a00 0%, #f59e0b 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(255, 122, 0, 0.28);
+}
+
+.tag-item:active {
+    cursor: grabbing;
+}
+
+.contract-tag {
+    background-color: #004aad;
+    color: white;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline;
+    vertical-align: baseline;
+    margin: 0 2px;
+    line-height: normal;
+    white-space: nowrap;
+}
+
+/* Card Branco Amplo */
+.contract-form-area {
+    flex-grow: 1;
+    background-color: #ffffff;
+    padding: 26px 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Linha com Nome do Modelo e Padrão */
+.input-fields-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    margin-bottom: 16px;
+}
+
+.input-fields-row > .input-name-group:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.input-padrao-group {
+    flex: 0 0 160px;
+}
+
+@media (max-width: 575.98px) {
+    .input-fields-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .input-padrao-group {
+        flex: 1 1 auto;
+    }
+}
+
+.input-name-group label {
+    display: block;
+    color: #004aad;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.input-name-group input,
+.input-name-group select {
+    width: 100%;
+    height: 43px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 14.5px;
+    color: #1e293b;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    margin-bottom: 0;
+    transition: all 0.2s ease;
+}
+
+.input-name-group input:focus,
+.input-name-group select:focus {
+    border-color: #004aad;
+    box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.14);
+    outline: none;
+}
+
+/* Container principal do editor */
+#quill-editor {
+    width: 100%;
+    height: 610px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #cbd5e1;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#quill-editor:focus-within {
+    border-color: #004aad;
+    box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.12);
+}
+
+/* Toolbar não interfere */
+#quill-editor .ql-toolbar {
+    flex: 0 0 auto;
+}
+
+/* Container do conteúdo (scroll interno) */
+#quill-editor .ql-container {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+}
+
+/* Área de digitação */
+#quill-editor .ql-editor {
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 16px 20px;
+    box-sizing: border-box;
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 100%;
+}
+
+.contract-form-area .ql-editor h1,
+.contract-form-area .ql-editor h2,
+.contract-form-area .ql-editor h3 {
+    line-height: normal;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.contract-form-area .ql-editor p {
+    margin: 0 0 10px 0;
+}
+
+.ql-toolbar.ql-snow {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-bottom: none;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+/* Rodapé: Contadores e Botões */
+#editor-stats {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+    margin-top: 12px;
+    margin-bottom: 18px;
+}
+
+#editor-stats span {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 5px 12px;
+    border-radius: 8px;
+}
+
+.actions-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 0;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+    justify-content: flex-end;
+}
+
+.btn-save {
+    background-color: #004aad !important;
+    color: white !important;
+    border: none !important;
+    padding: 11px 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(0, 74, 173, 0.22);
+    transition: all 0.2s ease;
+}
+
+.btn-save:hover {
+    background-color: #ff7a00 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 122, 0, 0.32);
+}
+
+.btn-back {
+    background-color: #ffffff;
+    color: #004aad;
+    border: 1px solid #cbd5e1;
+    padding: 11px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.btn-back:hover {
+    background-color: #f1f5f9;
+    color: #004aad;
+    border-color: #004aad;
+    transform: translateY(-2px);
+}
+
+/* AVISO / TOAST COM DESAPARECIMENTO */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+
+.toast-message.error {
+    background-color: #dc2626;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(220, 38, 38, 0.25);
+    opacity: 0;
+    animation: fadeInOut 4s forwards;
+}
+
+@keyframes fadeInOut {
+    0% { opacity: 0; transform: translateY(-20px); }
+    10% { opacity: 1; transform: translateY(0); }
+    90% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-20px); }
+}
+</style>
+
+<div class="contract-wrapper">
+    {% if messages %}
+    <div class="toast-container">
+        {% for message in messages %}
+            {% if message.tags == "error" %}
+                <div class="toast-message error">{{ message }}</div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <aside class="contract-sidebar">
+        <h3>Dados para contrato</h3>
+        <p>Todos os dados abaixo são obrigatórios.<br><br>Arraste os campos para o texto.</p>
+        <div id="tag-list">
+            <div id="sec-contratante">
+                <h3>Contratante</h3>
+                <div class="tag-item" draggable="true" data-tag="Nome Paciente">Nome Paciente</div>
+                <div class="tag-item" draggable="true" data-tag="Nome Contratante">Nome Contratante</div>
+                <div class="tag-item" draggable="true" data-tag="CPF Contratante">CPF Contratante</div>
+                <div class="tag-item" draggable="true" data-tag="Cidade Contratante">Cidade Contratante</div>
+                <div class="tag-item" draggable="true" data-tag="Endereço Contratante">Endereço Contratante</div>
+                <div class="tag-item" draggable="true" data-tag="Bairro Contratante">Bairro Contratante</div>
+                <div class="tag-item" draggable="true" data-tag="CEP Contratante">CEP Contratante</div>
+            </div>
+            <div id="sec-contratada">
+                <h3>Contratada</h3>
+                <div class="tag-item" draggable="true" data-tag="Nome Contratada">Nome Contratada</div>
+                <div class="tag-item" draggable="true" data-tag="CNPJ/CPF Contratada">CNPJ/CPF Contratada</div>
+                <div class="tag-item" draggable="true" data-tag="Cidade Contratada">Cidade Contratada</div>
+                <div class="tag-item" draggable="true" data-tag="hoje">Hoje</div>
+            </div>
+            <div id="sec-custos">
+                <h3>Tratamentos e custos</h3>
+                <div class="tag-item" draggable="true" data-tag="Descrição dos Tratamentos">Descrição dos Tratamentos</div>
+                <div class="tag-item" draggable="true" data-tag="Valor Contrato">Valor Contrato</div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="contract-form-area">
+        <form method="post" id="contract-form">
+            {% csrf_token %}
+            <div class="input-fields-row">
+                <div class="input-name-group">
+                    <label>Nome do modelo de contrato</label>
+                    <input type="text" name="nome"
+                           value="{{ form.nome.value|default_if_none:'' }}" required>
+                </div>
+
+                <div class="input-name-group input-padrao-group">
+                    <label for="id_padrao">Padrão</label>
+                    <select name="padrao" id="id_padrao">
+                        <option value="False" {% if form.padrao.value == False %}selected{% endif %}>Não</option>
+                        <option value="True" {% if form.padrao.value == True %}selected{% endif %}>Sim</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="toolbar">
+                <select class="ql-header">
+                    <option value="2">Titulo 1</option>
+                    <option value="3">Titulo 2</option>
+                    <option value="4">Titulo 3</option>
+                    <option value="5">Titulo 4</option>
+                    <option selected>Normal</option>
+                </select>
+                <button class="ql-bold" title="Negrito"></button>
+                <button class="ql-italic" title="Itálico"></button>
+                <select class="ql-align" title="Alinhamento"></select>
+                <button class="ql-list" value="ordered" title="Lista Numerada"></button>
+                <button class="ql-list" value="bullet" title="Lista de Pontos"></button>
+                <button class="ql-link" title="Inserir Link"></button>
+                <button class="ql-indent" value="-1" title="Diminuir Recuo"></button>
+                <button class="ql-indent" value="+1" title="Aumentar Recuo"></button>  
+            </div>
+
+            <div id="quill-editor"></div>
+            <input type="hidden" name="texto" id="id_texto" value="{{ form.texto.value|default_if_none:'' }}">
+            <div id="editor-stats">
+                <span id="word-counter">0 palavras</span>
+                <span id="char-counter">0 caracteres</span>
+            </div>
+
+            <div class="actions-row">
+                <a href="{% url 'configuracao' %}?pagina=contrato" class="btn-back">Voltar</a>
+                <button type="submit" class="btn-save">Salvar Modelo</button>
+            </div>
+        </form>
+    </main>
+</div>
+
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+
+<script>
+// Configuração do Quill e Tags
+var Embed = Quill.import('blots/embed');
+class TagBlot extends Embed {
+    static create(value) {
+        let node = super.create();
+        node.setAttribute('data-tag', value);
+        node.setAttribute('contenteditable', false);
+        node.classList.add('contract-tag');
+        node.innerText = value;
+        return node;
+    }
+    static value(node) { return node.getAttribute('data-tag'); }
+}
+TagBlot.blotName = 'tag';
+TagBlot.tagName = 'span';
+Quill.register(TagBlot);
+
+var quill = new Quill('#quill-editor', {
+    theme: 'snow',
+    modules: { toolbar: '#toolbar' }
+});
+
+const editor = document.querySelector('.ql-editor');
+const TAGS_MAP = {};
+
+// Captura o local original de cada tag para devolver certo
+document.querySelectorAll('.tag-item').forEach(tag => {
+    TAGS_MAP[tag.dataset.tag] = {
+        html: tag.outerHTML,
+        parentID: tag.parentElement.id
+    };
+
+    tag.addEventListener('dragstart', e => {
+        e.dataTransfer.setData("text/plain", tag.dataset.tag);
+        e.dataTransfer.effectAllowed = "move";
+
+        // Criar mini-tag visível durante drag
+        const dragGhost = document.createElement('div');
+        dragGhost.className = 'contract-tag';
+        dragGhost.innerText = tag.dataset.tag;
+        dragGhost.style.position = 'absolute';
+        dragGhost.style.top = '-9999px'; // fora da tela
+        dragGhost.style.left = '-9999px';
+        dragGhost.style.padding = '2px 7px';
+        dragGhost.style.backgroundColor = '#004aad';
+        dragGhost.style.color = 'white';
+        dragGhost.style.borderRadius = '4px';
+        dragGhost.style.fontSize = '14px';
+        document.body.appendChild(dragGhost);
+
+        e.dataTransfer.setDragImage(dragGhost, dragGhost.offsetWidth / 2, dragGhost.offsetHeight / 2);
+
+        setTimeout(() => document.body.removeChild(dragGhost), 0);
+    });
+});
+
+function removeFromSidebar(tagValue) {
+    const tag = document.querySelector(`.tag-item[data-tag="${tagValue}"]`);
+    if(tag) tag.remove();
+}
+
+function restoreToSidebar(tagValue) {
+    if(!document.querySelector(`.tag-item[data-tag="${tagValue}"]`)) {
+        const info = TAGS_MAP[tagValue];
+        if(info) {
+            const container = document.getElementById(info.parentID);
+            container.insertAdjacentHTML('beforeend', info.html);
+            const newTag = container.querySelector(`.tag-item[data-tag="${tagValue}"]`);
+            newTag.addEventListener('dragstart', e => {
+                e.dataTransfer.setData("text/plain", tagValue);
+                e.dataTransfer.effectAllowed = "move";
+
+                // Mini-tag visível também para tags restauradas
+                const dragGhost = document.createElement('div');
+                dragGhost.className = 'contract-tag';
+                dragGhost.innerText = tagValue;
+                dragGhost.style.position = 'absolute';
+                dragGhost.style.top = '-9999px';
+                dragGhost.style.left = '-9999px';
+                dragGhost.style.padding = '2px 7px';
+                dragGhost.style.backgroundColor = '#004aad';
+                dragGhost.style.color = 'white';
+                dragGhost.style.borderRadius = '4px';
+                dragGhost.style.fontSize = '14px';
+                document.body.appendChild(dragGhost);
+
+                e.dataTransfer.setDragImage(dragGhost, dragGhost.offsetWidth / 2, dragGhost.offsetHeight / 2);
+                setTimeout(() => document.body.removeChild(dragGhost), 0);
+            });
+        }
+    }
+}
+
+editor.addEventListener('dragover', e => e.preventDefault());
+editor.addEventListener('drop', e => {
+    e.preventDefault();
+    const tagValue = e.dataTransfer.getData("text/plain");
+    if(!tagValue || !TAGS_MAP[tagValue]) return;
+    const range = quill.getSelection(true);
+    quill.insertEmbed(range.index, 'tag', tagValue);
+    quill.setSelection(range.index + 1);
+    removeFromSidebar(tagValue);
+});
+
+// Monitor de remoção (volta a tag para a sidebar ao apagar no editor)
+const observer = new MutationObserver(mutations => {
+    mutations.forEach(mutation => {
+        mutation.removedNodes.forEach(node => {
+            if(node.classList && node.classList.contains('contract-tag')){
+                restoreToSidebar(node.dataset.tag);
+            }
+        });
+    });
+});
+observer.observe(editor, {childList: true, subtree: true});
+
+document.getElementById('contract-form').addEventListener('submit', function() {
+    document.getElementById('id_texto').value = quill.root.innerHTML;
+});
+
+window.addEventListener('load', function() {
+    const conteudo = document.getElementById('id_texto').value;
+    if(conteudo) {
+        quill.root.innerHTML = conteudo;
+        document.querySelectorAll('.contract-tag').forEach(t => removeFromSidebar(t.dataset.tag));
+    }
+});
+
+// ===== CONTADOR DE PALAVRAS E CARACTERES =====
+const wordCounter = document.getElementById("word-counter");
+const charCounter = document.getElementById("char-counter");
+
+function updateStats() {
+    let text = quill.getText();
+
+    // Remove quebra final automática do Quill
+    text = text.replace(/\n$/, '');
+
+    // ===== CONTAGEM DE CARACTERES =====
+    let characters = text.length;
+
+    // ===== CONTAGEM DE PALAVRAS =====
+    let trimmed = text.trim();
+
+    let words = 0;
+    if (trimmed.length > 0) {
+        words = trimmed.replace(/\s+/g, ' ').split(' ').length;
+    }
+
+    // Atualiza interface
+    wordCounter.innerText = words + (words === 1 ? " palavra" : " palavras");
+    charCounter.innerText = characters + (characters === 1 ? " caractere" : " caracteres");
+}
+
+// Atualiza ao digitar
+quill.on('text-change', function () {
+    updateStats();
+});
+
+// Atualiza ao carregar conteúdo salvo
+window.addEventListener('load', function() {
+    updateStats();
+});
+</script>

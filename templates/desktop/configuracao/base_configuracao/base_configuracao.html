@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row g-4">
+
+    <!-- CARD 1: DADOS DA CLÍNICA -->
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-shape bg-primary bg-opacity-10 text-primary rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-building fs-4"></i>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                        Ativo
+                    </span>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-1">Dados da Clínica</h5>
+                <p class="text-muted small mb-4 flex-grow-1">
+                    Gerencie as informações da clínica
+                </p>
+
+                <!-- ALINHADO À DIREITA (justify-content-end) -->
+                <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                    <a href="{% url 'detail_dados_clinica' %}" class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-gear-fill"></i> Gerenciar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+            <div class="card-body p-4 d-flex flex-column">
+
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-shape bg-warning bg-opacity-10 text-warning rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-journal-medical fs-4"></i>
+                    </div>
+
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
+                        {{ total_planos|default:"0" }} planos
+                    </span>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-1">Plano</h5>
+
+                <p class="text-muted small mb-4 flex-grow-1">
+                    Gerencie os planos dos pacientes
+                </p>
+
+                <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                    <a href="{% url 'list_plano' %}"
+                    class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-eye-fill"></i> Ver Planos
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-shape bg-info bg-opacity-10 text-info rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-clipboard2-pulse fs-4"></i>
+                    </div>
+
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
+                        {{ total_anamneses|default:"0" }} anamneses
+                    </span>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-1">Anamnese</h5>
+
+                <p class="text-muted small mb-4 flex-grow-1">
+                    Gerencie as anamneses dos pacientes
+                </p>
+
+                <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                    <a href="{% url 'list_anamnese' %}" class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-eye-fill"></i> Ver Anamneses
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="col-12 col-md-6 col-xl-4">
+    <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+        <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="icon-shape bg-primary bg-opacity-10 text-primary rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                    <i class="bi bi-file-earmark-text fs-4"></i>
+                </div>
+
+                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
+                    {{ total_modelo_contrato|default:"0" }} contratos
+                </span>
+            </div>
+
+            <h5 class="fw-bold text-dark mb-1">Contratos</h5>
+
+            <p class="text-muted small mb-4 flex-grow-1">
+                Gerencie os contratos do sistema
+            </p>
+
+            <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                <a href="{% url 'list_contrato' %}"
+                   class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-eye-fill"></i> Ver Contratos
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- CARD 2: CATEGORIAS DE SERVIÇO -->
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-shape bg-info bg-opacity-10 text-info rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-tags fs-4"></i>
+                    </div>
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
+                        {{ total_categorias|default:"0" }} categoria
+                    </span>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-1">Categorias</h5>
+                <p class="text-muted small mb-4 flex-grow-1">
+                    Gerencie as categorias de serviços oferecidos na clínica
+                </p>
+
+                <!-- ALINHADO À DIREITA (justify-content-end) -->
+                <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                    <a href="{% url 'list_categoria' %}" class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-eye-fill"></i> Ver Categorias
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARD 3: CADEIRAS / CONSULTÓRIOS -->
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-shape bg-warning bg-opacity-10 text-warning rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-person-workspace fs-4"></i>
+                    </div>
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
+                        {{ total_cadeiras|default:"0" }} cadeiras
+                    </span>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-1">Cadeiras</h5>
+                <p class="text-muted small mb-4 flex-grow-1">
+                    Gerencie as cadeiras disponíveis na clínica
+                </p>
+
+                <!-- ALINHADO À DIREITA (justify-content-end) -->
+                <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                    <a href="{% url 'list_cadeira' %}" class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-eye-fill"></i> Ver Cadeiras
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARD: COMO CONHECEU A CLÍNICA -->
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-shape bg-info bg-opacity-10 text-info rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-megaphone-fill fs-4"></i>
+                    </div>
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
+                        {{ total_origens|default:"0" }} origens
+                    </span>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-1">Como Conheceu</h5>
+                <p class="text-muted small mb-4 flex-grow-1">
+                    Gerencie as origens e canais de atração dos pacientes
+                </p>
+
+                <!-- ALINHADO À DIREITA (justify-content-end) -->
+                <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                    <a href="{% url 'list_como_chegou' %}" class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-eye-fill"></i> Ver Origens
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARD: ETIQUETAS / TAGS -->
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="icon-shape bg-primary bg-opacity-10 text-primary rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-tags-fill fs-4"></i>
+                    </div>
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
+                        {{ total_etiquetas|default:"0" }} etiquetas
+                    </span>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-1">Etiquetas</h5>
+                <p class="text-muted small mb-4 flex-grow-1">
+                    Gerencie as etiquetas de identificação dos pacientes
+                </p>
+
+                <!-- ALINHADO À DIREITA (justify-content-end) -->
+                <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                    <a href="{% url 'list_etiqueta' %}" class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-eye-fill"></i> Ver Etiquetas
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- CARD: CAIXA -->
+<div class="col-12 col-md-6 col-xl-4">
+    <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+        <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="icon-shape bg-success bg-opacity-10 text-success rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                    <i class="bi bi-wallet2 fs-4"></i>
+                </div>
+                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
+                    {{ total_caixas|default:"0" }} caixas
+                </span>
+            </div>
+
+            <h5 class="fw-bold text-dark mb-1">Caixa</h5>
+            <p class="text-muted small mb-4 flex-grow-1">
+                Gerencie as caixas do sistema
+            </p>
+
+            <!-- ALINHADO À DIREITA (justify-content-end) -->
+            <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                <a href="{% url 'list_caixa' %}" class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-eye-fill"></i> Ver Caixas
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CARD: ESPECIALIDADE -->
+<div class="col-12 col-md-6 col-xl-4">
+    <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+        <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="icon-shape bg-primary bg-opacity-10 text-primary rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                    <i class="bi bi-award fs-4"></i>
+                </div>
+                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
+                    {{ total_especialidades|default:"0" }} especialidades
+                </span>
+            </div>
+
+            <h5 class="fw-bold text-dark mb-1">Especialidade</h5>
+            <p class="text-muted small mb-4 flex-grow-1">
+                Gerencie as especialidades médicas do sistema
+            </p>
+
+            <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                <a href="{% url 'list_especialidade' %}" class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-eye-fill"></i> Ver Especialidades
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- CARD: TRATAMENTO -->
+<div class="col-12 col-md-6 col-xl-4">
+    <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+        <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="icon-shape bg-info bg-opacity-10 text-info rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                    <i class="bi bi-journal-medical fs-4"></i>
+                </div>
+                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
+                    {{ total_tratamentos|default:"0" }} tratamentos
+                </span>
+            </div>
+
+            <h5 class="fw-bold text-dark mb-1">Tratamento</h5>
+            <p class="text-muted small mb-4 flex-grow-1">
+                Gerencie os procedimentos e tratamentos oferecidos
+            </p>
+
+            <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                <a href="{% url 'list_tratamento' %}" class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-eye-fill"></i> Ver Tratamentos
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- CARD: MENSAGEM PARA O FUTURO -->
+<div class="col-12 col-md-6 col-xl-4">
+    <div class="card h-100 border-0 shadow-sm rounded-4 transition-hover">
+        <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="icon-shape bg-warning bg-opacity-10 text-warning rounded-3 p-3 d-inline-flex align-items-center justify-content-center">
+                    <i class="bi bi-chat-dots fs-4"></i>
+                </div>
+                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">
+                    {{ total_mensagens|default:"0" }} mensagens
+                </span>
+            </div>
+
+            <h5 class="fw-bold text-dark mb-1">Mensagem</h5>
+            <p class="text-muted small mb-4 flex-grow-1">
+                Gerencie os lembretes e mensagens programadas
+            </p>
+
+            <div class="border-top pt-3 d-flex align-items-center justify-content-end">
+                <a href="#" class="btn btn-salvar-custom d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-eye-fill"></i> Ver Mensagens
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- CSS EXTRAÍDO DO SEU ESTILO DE MODAL -->
+<style>
+    .transition-hover {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    .transition-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important;
+    }
+    .icon-shape {
+        width: 48px;
+        height: 48px;
+    }
+
+    /* ESTILO DO BOTÃO (AZUL NO NORMAL, LARANJA/AMARELO NO HOVER) */
+    .btn-salvar-custom {
+        background: #004aad;
+        color: #ffffff;
+        border: none;
+        font-weight: 600;
+        font-size: 13px;
+        padding: 9px 20px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .btn-salvar-custom:hover,
+    .btn-salvar-custom:focus {
+        background: #ff7a00;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
+    }
+</style>
+
+<!-- HELPER JS PARA SINCRONIZAR A ABA SUPERIOR QUANDO CLICAR NO CARD -->
+<script>
+    function setTabActiveByData(tabName) {
+        const targetBtn = document.querySelector(`#nav-tab button[data-tab="${tabName}"]`);
+        if (targetBtn && typeof setTabActive === 'function') {
+            setTabActive(targetBtn);
+        }
+    }
+</script>
+
+{% endblock %}

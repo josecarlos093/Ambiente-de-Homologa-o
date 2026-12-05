@@ -1,0 +1,1525 @@
+{% extends "base.html" %}
+{% load static l10n %}
+{% block title %}Clínica Sorriso & Cia - Agenda{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --ag-primary: #004aad;
+        --ag-primary-dark: #003580;
+        --ag-primary-soft: rgba(0, 74, 173, 0.08);
+        --ag-accent: #ff7a00;
+        --ag-accent-dark: #e66e00;
+        --ag-accent-soft: rgba(255, 122, 0, 0.1);
+        --ag-border: #e2e8f0;
+        --ag-border-strong: #cbd5e1;
+        --ag-text-dark: #0f172a;
+        --ag-text-main: #334155;
+        --ag-text-muted: #64748b;
+    }
+
+    .agenda-page-wrapper {
+        padding-top: 16px;
+        padding-bottom: 32px;
+    }
+
+    /* Cabeçalho da Página */
+    .agenda-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .agenda-title-group h1 {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: var(--ag-text-dark);
+        letter-spacing: -0.02em;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .agenda-title-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, var(--ag-primary) 0%, var(--ag-primary-dark) 100%);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        box-shadow: 0 4px 12px rgba(0, 74, 173, 0.22);
+    }
+
+    .agenda-title-group p {
+        margin: 3px 0 0 0;
+        font-size: 0.88rem;
+        color: var(--ag-text-muted);
+    }
+
+    /* Cards Base */
+    .custom-card {
+        border-radius: 18px;
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.95);
+        overflow: hidden;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Botão Novo Agendamento */
+    .btn-novo-registro {
+        background: linear-gradient(135deg, var(--ag-primary) 0%, var(--ag-primary-dark) 100%);
+        color: #ffffff;
+        border: none;
+        padding: 9px 20px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 13.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(0, 74, 173, 0.25);
+        transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-novo-registro:hover,
+    .btn-novo-registro:focus {
+        background: linear-gradient(135deg, var(--ag-accent) 0%, var(--ag-accent-dark) 100%);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(255, 122, 0, 0.35);
+    }
+
+    /* Barra de Ferramentas */
+    .toolbar-card {
+        overflow: visible !important;
+        position: relative;
+        z-index: 30;
+    }
+
+    .toolbar-card .dropdown-menu {
+        z-index: 1055;
+    }
+
+    .filter-select-wrapper {
+        position: relative;
+        width: 240px;
+    }
+
+    .filter-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ag-accent);
+        font-size: 13.5px;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .filter-select {
+        width: 100%;
+        height: 39px;
+        border-radius: 11px;
+        border: 1px solid var(--ag-border-strong);
+        background-color: #f8fafc;
+        color: #1e293b;
+        font-weight: 600;
+        font-size: 13.5px;
+        padding: 0 32px 0 36px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .filter-select:hover {
+        background-color: #ffffff;
+        border-color: #94a3b8;
+    }
+
+    .filter-select:focus {
+        background-color: #ffffff;
+        border-color: var(--ag-primary);
+        box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.14);
+        outline: none;
+    }
+
+    /* Botões de Navegação (Hoje, <, >) */
+    .btn-nav-agenda,
+    .btn-hoje-agenda {
+        background: #ffffff;
+        color: var(--ag-text-main);
+        border: 1px solid var(--ag-border-strong);
+        border-radius: 11px;
+        font-weight: 600;
+        font-size: 13.5px;
+        height: 39px;
+        padding: 0 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-nav-agenda {
+        width: 39px;
+        padding: 0;
+    }
+
+    .btn-nav-agenda:hover,
+    .btn-hoje-agenda:hover {
+        background: var(--ag-primary-soft);
+        color: var(--ag-primary);
+        border-color: var(--ag-primary);
+        transform: translateY(-1px);
+    }
+
+    /* Seletor de Data */
+    .input-data-agenda {
+        width: auto !important;
+        height: 39px;
+        border-radius: 11px;
+        border: 1px solid var(--ag-border-strong);
+        background-color: #f8fafc;
+        color: var(--ag-primary);
+        font-weight: 700;
+        font-size: 13.5px;
+        padding: 0 13px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .input-data-agenda:hover,
+    .input-data-agenda:focus {
+        background-color: #ffffff;
+        border-color: var(--ag-primary);
+        box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.14);
+        outline: none;
+    }
+
+    /* Seletor de Visualização (Semana / Dia) */
+    .visualizacoes-tabs {
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 11px;
+        border: 1px solid var(--ag-border);
+        display: inline-flex;
+        align-items: center;
+        height: 39px;
+        gap: 4px;
+    }
+
+    .visualizacoes-tabs a {
+        text-decoration: none;
+        color: var(--ag-text-muted);
+        font-weight: 600;
+        font-size: 13px;
+        padding: 4px 16px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .visualizacoes-tabs a:hover {
+        color: var(--ag-primary);
+    }
+
+    .visualizacoes-tabs a.ativo {
+        background: linear-gradient(135deg, var(--ag-primary) 0%, var(--ag-primary-dark) 100%);
+        color: #ffffff;
+        box-shadow: 0 3px 8px rgba(0, 74, 173, 0.25);
+    }
+
+    /* Botões de Ícones de Ação Rápida */
+    .btn-icon-agenda {
+        width: 39px;
+        height: 39px;
+        border-radius: 11px;
+        background: #ffffff;
+        color: var(--ag-primary);
+        border: 1px solid rgba(0, 74, 173, 0.28);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        position: relative;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-icon-agenda:hover {
+        background: var(--ag-primary);
+        color: #ffffff;
+        border-color: var(--ag-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 74, 173, 0.22);
+    }
+
+    .btn-icon-agenda:hover i {
+        color: #ffffff !important;
+    }
+
+    .btn-icon-agenda.alerta-retorno {
+        color: var(--ag-accent);
+        border-color: rgba(255, 122, 0, 0.35);
+        background: rgba(255, 122, 0, 0.05);
+    }
+
+    .btn-icon-agenda.alerta-retorno:hover {
+        background: var(--ag-accent);
+        color: #ffffff;
+        border-color: var(--ag-accent);
+        box-shadow: 0 4px 12px rgba(255, 122, 0, 0.28);
+    }
+
+    .toolbar-divisor {
+        width: 1px;
+        height: 24px;
+        background: var(--ag-border);
+    }
+
+    /* Dropdowns (Retornos e Encaixes) */
+    .dropdown-retornos-menu {
+        width: 450px;
+        max-width: 92vw;
+        border-radius: 16px !important;
+        border: 1px solid rgba(203, 213, 225, 0.85) !important;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14) !important;
+        overflow: hidden;
+    }
+
+    .dropdown-retornos-header {
+        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+        border-bottom: 1px solid var(--ag-border);
+        padding: 13px 16px;
+    }
+
+    .btn-retorno-ver-todos {
+        background: #ffffff;
+        color: var(--ag-primary);
+        border: 1px solid rgba(0, 74, 173, 0.35);
+        padding: 5px 12px;
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 12.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-retorno-ver-todos:hover,
+    .btn-retorno-ver-todos:focus {
+        background: var(--ag-primary-soft);
+        color: var(--ag-primary);
+        border-color: var(--ag-primary);
+        transform: translateY(-1px);
+    }
+
+    .btn-retorno-adicionar {
+        background: linear-gradient(135deg, var(--ag-primary) 0%, var(--ag-primary-dark) 100%);
+        color: #ffffff;
+        border: none;
+        padding: 6px 13px;
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 12.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        box-shadow: 0 3px 8px rgba(0, 74, 173, 0.22);
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .btn-retorno-adicionar:hover,
+    .btn-retorno-adicionar:focus {
+        background: linear-gradient(135deg, var(--ag-accent) 0%, var(--ag-accent-dark) 100%);
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 12px rgba(255, 122, 0, 0.3);
+    }
+
+    .retorno-item-card {
+        transition: all 0.15s ease;
+        border-left: 3px solid transparent;
+    }
+
+    .retorno-item-card:hover {
+        background: #f8fafc;
+        border-left-color: var(--ag-primary);
+    }
+
+    .btn-editar-encaixe-dropdown {
+        background: var(--ag-primary-soft);
+        color: var(--ag-primary);
+        border: 1px solid rgba(0, 74, 173, 0.25);
+        border-radius: 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 4px 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .btn-editar-encaixe-dropdown:hover,
+    .btn-editar-encaixe-dropdown:focus {
+        background: var(--ag-primary);
+        color: #ffffff;
+        border-color: var(--ag-primary);
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(0, 74, 173, 0.2);
+    }
+
+    /* Grade Diária / Semanal (140px por hora) */
+    .grade-agenda {
+        overflow: auto;
+        max-height: calc(100vh - 215px);
+        position: relative;
+        background: #ffffff;
+        scrollbar-width: thin;
+        scrollbar-color: var(--ag-border-strong) transparent;
+    }
+
+    .grade-agenda::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+    }
+
+    .grade-agenda::-webkit-scrollbar-thumb {
+        background: var(--ag-border-strong);
+        border-radius: 999px;
+    }
+
+    .grade-agenda::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    /* Cabeçalho e Corpo compartilham exatamente o mesmo grid de colunas */
+    .grade-cabecalho,
+    .grade-corpo {
+        display: grid;
+        grid-template-columns: 84px repeat({{ dias_info|length|default:7 }}, minmax(165px, 1fr));
+    }
+
+    .grade-cabecalho {
+        position: sticky;
+        top: 0;
+        z-index: 14;
+        background: rgba(248, 250, 252, 0.98);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--ag-border-strong);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .coluna-hora-cabecalho {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ag-primary);
+        font-size: 15px;
+        position: sticky;
+        left: 0;
+        background: #f8fafc;
+        z-index: 15;
+        border-right: 1px solid var(--ag-border-strong);
+    }
+
+    .dia-cabecalho {
+        padding: 12px 8px;
+        text-align: center;
+        border-left: 1px solid var(--ag-border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        transition: background 0.2s ease;
+    }
+
+    .dia-cabecalho:first-of-type {
+        border-left: none;
+    }
+
+    .dia-cabecalho.dia-hoje {
+        background: linear-gradient(180deg, rgba(0, 74, 173, 0.08) 0%, rgba(0, 74, 173, 0.02) 100%);
+    }
+
+    .dia-cabecalho span {
+        color: var(--ag-text-muted);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+    }
+
+    .dia-cabecalho.dia-hoje span {
+        color: var(--ag-primary);
+    }
+
+    .dia-cabecalho strong {
+        font-size: 19px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1.2;
+    }
+
+    .dia-cabecalho.dia-hoje strong {
+        background: linear-gradient(135deg, var(--ag-primary) 0%, var(--ag-primary-dark) 100%);
+        color: #ffffff;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        box-shadow: 0 3px 10px rgba(0, 74, 173, 0.3);
+    }
+
+    .dia-cabecalho small {
+        color: var(--ag-accent);
+        background: var(--ag-accent-soft);
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 10.5px;
+    }
+
+    /* Corpo da Grade de Horários */
+    .grade-corpo {
+        position: relative;
+        align-items: stretch;
+    }
+
+    .coluna-horarios {
+        display: flex;
+        flex-direction: column;
+        background: #f8fafc;
+        position: sticky;
+        left: 0;
+        z-index: 6;
+        border-right: 1px solid var(--ag-border-strong);
+    }
+
+    .horario-label {
+        height: 140px;
+        min-height: 140px;
+        flex-shrink: 0;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        text-align: center;
+        color: var(--ag-text-main);
+        font-weight: 700;
+        font-size: 12.5px;
+        border-bottom: 1px solid var(--ag-border-strong);
+    }
+
+    .grade-dia {
+        height: {{ altura_grade_px|unlocalize }}px;
+        min-height: {{ altura_grade_px|unlocalize }}px;
+        box-sizing: border-box;
+        position: relative;
+        min-width: 0;
+        border-left: 1px solid var(--ag-border);
+        background-color: #ffffff;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+        background-image: repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 34px,
+            #f1f5f9 34px,
+            #f1f5f9 35px,
+            transparent 35px,
+            transparent 69px,
+            #e2e8f0 69px,
+            #e2e8f0 70px,
+            transparent 70px,
+            transparent 139px,
+            #cbd5e1 139px,
+            #cbd5e1 140px
+        );
+    }
+
+    .grade-dia:first-of-type {
+        border-left: none;
+    }
+
+    .grade-dia.dia-hoje {
+        background-color: rgba(0, 74, 173, 0.018);
+    }
+
+    .grade-dia:hover {
+        background-color: rgba(0, 74, 173, 0.028);
+    }
+
+    /* Indicador flutuante de clique na grade */
+    .indicador-slot-hover {
+        position: absolute;
+        left: 4px;
+        right: 4px;
+        height: 35px;
+        background: rgba(0, 74, 173, 0.08);
+        border: 1px dashed rgba(0, 74, 173, 0.45);
+        border-radius: 8px;
+        pointer-events: none;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ag-primary);
+        opacity: 0;
+        transition: opacity 0.12s ease;
+    }
+
+    .grade-dia:hover .indicador-slot-hover {
+        opacity: 1;
+    }
+
+    /* Card de Agendamento / Evento (Respeitando exatamente a altura da duração) */
+    .evento {
+        position: absolute;
+        box-sizing: border-box;
+        overflow: hidden;
+        padding: 5px 9px;
+        margin-left: 3px;
+        width: calc(var(--ev-width, 100%) - 6px) !important;
+        left: var(--ev-left, 0%) !important;
+        background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+        border: 1px solid rgba(0, 74, 173, 0.24);
+        border-left: 4px solid var(--ag-primary);
+        border-radius: 9px;
+        color: #1e3a8a;
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 3px;
+        font-size: 12px;
+        line-height: 1.2;
+        box-shadow: 0 2px 8px rgba(0, 74, 173, 0.1);
+        transition: box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        z-index: 3;
+        cursor: pointer;
+    }
+
+    /* Layout compacto para agendamentos curtos (<= 20 min) sem alterar a altura */
+    .evento.evento-curto {
+        flex-direction: row;
+        align-items: center;
+        padding: 2px 8px;
+        gap: 6px;
+    }
+
+    .evento.evento-curto .evento-header {
+        width: auto;
+        flex-shrink: 0;
+    }
+
+    .evento.evento-curto .evento-paciente {
+        margin-top: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 11.5px;
+    }
+
+    .evento.evento-curto .evento-dentista {
+        display: none;
+    }
+
+    .evento:hover {
+        background: linear-gradient(135deg, #ffffff 0%, #fff7ed 100%);
+        border-color: rgba(255, 122, 0, 0.55);
+        border-left-color: var(--ag-accent);
+        color: #9a3412;
+        box-shadow: 0 8px 20px rgba(255, 122, 0, 0.22);
+        z-index: 11;
+    }
+
+    .evento-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .evento-horario {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: var(--ag-primary);
+        background: var(--ag-primary-soft);
+        padding: 1px 6px;
+        border-radius: 5px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.18s ease;
+    }
+
+    .evento:hover .evento-horario {
+        color: #c2410c;
+        background: rgba(255, 122, 0, 0.14);
+    }
+
+    .evento-paciente {
+        font-weight: 700;
+        font-size: 12.5px;
+        color: var(--ag-text-dark);
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    .evento-dentista {
+        font-size: 11px;
+        font-weight: 500;
+        color: #475569;
+        white-space: normal;
+        word-break: break-word;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .evento-dentista i {
+        color: var(--ag-primary);
+        font-size: 10px;
+    }
+
+    .evento:hover .evento-dentista i {
+        color: var(--ag-accent);
+    }
+
+    /* Evento de Compromisso */
+    .evento.evento-compromisso {
+        background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+        border-color: rgba(255, 122, 0, 0.32);
+        border-left-color: var(--ag-accent);
+        color: #9a3412;
+    }
+
+    .evento.evento-compromisso .evento-horario {
+        color: #c2410c;
+        background: rgba(255, 122, 0, 0.14);
+    }
+
+    .evento.evento-compromisso .evento-paciente {
+        color: #9a3412;
+    }
+
+    /* Linha Indicadora da Hora Atual */
+    .linha-hora-atual {
+        position: absolute;
+        left: 84px;
+        right: 0;
+        height: 2px;
+        background: #ef4444;
+        z-index: 8;
+        pointer-events: none;
+        box-shadow: 0 0 6px rgba(239, 68, 68, 0.45);
+    }
+
+    .linha-hora-atual::before {
+        content: "";
+        position: absolute;
+        left: -5px;
+        top: -4px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #ef4444;
+    }
+
+    .linha-hora-atual-label {
+        position: absolute;
+        left: 10px;
+        top: -11px;
+        background: #ef4444;
+        color: #ffffff;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
+    }
+
+    @media (max-width: 900px) {
+        {% if visualizacao != 'dia' %}
+        .grade-cabecalho,
+        .grade-corpo {
+            min-width: 1239px;
+        }
+        {% endif %}
+
+        .toolbar-divisor {
+            display: none;
+        }
+    }
+</style>
+
+<div class="container-fluid agenda-page-wrapper">
+    <div class="agenda-page-header">
+        <div class="agenda-title-group">
+            <h1>
+                <span class="agenda-title-icon">
+                    <i class="fa-regular fa-calendar-check"></i>
+                </span>
+                Agenda
+            </h1>
+            <p>Clique em qualquer horário livre na grade para agendar rapidamente.</p>
+        </div>
+        <button type="button"
+                class="btn-novo-registro btn-modal d-none"
+                data-base-url="{% url 'create_agenda' %}"
+                data-url="{% url 'create_agenda' %}"
+                data-bs-toggle="modal"
+                data-bs-target="#modalGenerico">
+            <i class="fa-solid fa-plus"></i></button>
+    </div>
+
+    <!-- Barra de Ferramentas / Filtros -->
+    <div class="card border-0 shadow-sm custom-card toolbar-card mb-3">
+        <div class="card-body p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <form method="get" class="m-0">
+                        <input type="hidden" name="visualizacao" value="{{ visualizacao }}">
+                        <input type="hidden" name="data" value="{{ data_atual }}">
+                        <div class="filter-select-wrapper">
+                            <i class="fa-solid fa-user-doctor filter-icon"></i>
+                            <select name="dentista" class="form-select filter-select" onchange="this.form.submit()">
+                                <option value="">Todos os dentistas</option>
+                                {% for dentista in dentistas %}
+                                    <option value="{{ dentista.pk }}" {% if dentista.pk|stringformat:"s" == dentista_selecionado|stringformat:"s" %}selected{% endif %}>
+                                        {{ dentista }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
+
+                    <span class="toolbar-divisor mx-1"></span>
+
+                    <a href="?visualizacao={{ visualizacao }}&data={{ hoje|date:'Y-m-d' }}&dentista={{ dentista_selecionado|default:'' }}" class="btn-hoje-agenda">
+                        Hoje
+                    </a>
+
+                    <div class="d-inline-flex align-items-center gap-1">
+                        <a href="?visualizacao={{ visualizacao }}&data={{ data_anterior }}&dentista={{ dentista_selecionado|default:'' }}" class="btn-nav-agenda" data-bs-toggle="tooltip" data-bs-title="Período anterior" aria-label="Período anterior">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </a>
+                        <a href="?visualizacao={{ visualizacao }}&data={{ data_seguinte }}&dentista={{ dentista_selecionado|default:'' }}" class="btn-nav-agenda" data-bs-toggle="tooltip" data-bs-title="Próximo período" aria-label="Próximo período">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+                    </div>
+
+                    <form method="get" class="m-0">
+                        <input type="hidden" name="visualizacao" value="{{ visualizacao }}">
+                        <input type="hidden" name="dentista" value="{{ dentista_selecionado|default:'' }}">
+                        <input type="date" name="data" value="{{ data_atual }}" class="form-control input-data-agenda" data-bs-toggle="tooltip" data-bs-title="Selecionar data" onchange="this.form.submit()">
+                    </form>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="visualizacoes-tabs">
+                        <a href="?visualizacao=semana&data={{ data_atual }}&dentista={{ dentista_selecionado|default:'' }}"
+                           class="{% if visualizacao == 'semana' or not visualizacao %}ativo{% endif %}">
+                            Semana
+                        </a>
+                        <a href="?visualizacao=dia&data={{ data_atual }}&dentista={{ dentista_selecionado|default:'' }}"
+                           class="{% if visualizacao == 'dia' %}ativo{% endif %}">
+                            Dia
+                        </a>
+                    </div>
+
+                    <span class="toolbar-divisor mx-1"></span>
+
+                    <!-- Dropdown Alertas de Retorno -->
+                    <div class="dropdown">
+                        <button type="button" class="btn-icon-agenda alerta-retorno position-relative" data-bs-toggle="dropdown" aria-expanded="false" title="Alertas de retorno" aria-label="Alertas de retorno">
+                            <i class="fa-solid fa-bell"></i>
+                            {% if total_alertas_retorno %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    {{ total_alertas_retorno }}
+                                </span>
+                            {% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg dropdown-retornos-menu">
+                            <div class="d-flex justify-content-between align-items-center gap-2 dropdown-retornos-header">
+                                <div class="d-flex align-items-center gap-2 text-nowrap">
+                                    <strong style="font-size: 14px; color: #0f172a;">Alertas de retorno</strong>
+                                    <span class="badge rounded-pill" style="background: rgba(255, 122, 0, 0.15); color: #c2410c; font-weight: 700;">
+                                        {{ total_alertas_retorno }}
+                                    </span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    <button type="button" class="btn-retorno-ver-todos btn-modal text-nowrap" data-url="{% url 'list_retorno' %}?dentista={{ dentista_selecionado|default:'' }}" data-bs-toggle="modal" data-bs-target="#modalGenerico">
+                                        <i class="fa-solid fa-list-ul"></i>
+                                        <span>Ver todos</span>
+                                    </button>
+                                    <button type="button" class="btn-retorno-adicionar btn-modal text-nowrap" data-url="{% url 'create_retorno' %}" data-bs-toggle="modal" data-bs-target="#modalGenerico">
+                                        <i class="fa-solid fa-plus"></i>
+                                        <span>Adicionar</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div style="max-height: 360px; overflow-y: auto;">
+                                {% if alertas_retorno %}
+                                    {% for retorno in alertas_retorno %}
+                                        <div class="p-3 border-bottom retorno-item-card">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <strong style="color: #0f172a; font-size: 13.5px;">{{ retorno.paciente }}</strong>
+                                                {% if retorno.data_prevista < hoje %}
+                                                    <span class="badge bg-danger">Atrasado</span>
+                                                {% elif retorno.data_prevista == hoje %}
+                                                    <span class="badge bg-warning text-dark">Hoje</span>
+                                                {% else %}
+                                                    <span class="badge bg-info text-dark">Próximo</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="d-flex align-items-center flex-wrap gap-3 text-muted small mt-1">
+                                                <span>
+                                                    <i class="fa-solid fa-user-doctor me-1" style="color: #004aad;"></i>
+                                                    {{ retorno.dentista }}
+                                                </span>
+                                                <span>
+                                                    <i class="fa-solid fa-calendar-days me-1" style="color: #ff7a00;"></i>
+                                                    {{ retorno.data_prevista|date:"d/m/Y" }}
+                                                </span>
+                                            </div>
+                                            {% if retorno.motivo_retorno %}
+                                                <small class="d-block mt-2 text-secondary">{{ retorno.motivo_retorno }}</small>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center p-4">
+                                        <i class="fa-solid fa-circle-check text-success fs-3"></i>
+                                        <p class="mb-0 mt-2 text-muted" style="font-size: 13.5px;">Nenhum retorno pendente.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown Encaixes -->
+                    <div class="dropdown">
+                        <button type="button" class="btn-icon-agenda position-relative" data-bs-toggle="dropdown" aria-expanded="false" title="Encaixes" aria-label="Encaixes">
+                            <i class="fa-solid fa-bolt" style="color: #004aad;"></i>
+                            {% if total_encaixes %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    {{ total_encaixes }}
+                                </span>
+                            {% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg dropdown-retornos-menu">
+                            <div class="d-flex justify-content-between align-items-center gap-2 dropdown-retornos-header">
+                                <div class="d-flex align-items-center gap-2 text-nowrap">
+                                    <strong style="font-size: 14px; color: #0f172a;">Gestão de encaixe</strong>
+                                    <span class="badge rounded-pill" style="background: rgba(0, 74, 173, 0.12); color: #004aad; font-weight: 700;">
+                                        {{ total_encaixes }}
+                                    </span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    <button type="button" class="btn-retorno-ver-todos btn-modal text-nowrap" data-url="{% url 'list_encaixe' %}?dentista={{ dentista_selecionado|default:'' }}" data-bs-toggle="modal" data-bs-target="#modalGenerico">
+                                        <i class="fa-solid fa-list-ul"></i>
+                                        <span>Ver todos</span>
+                                    </button>
+                                    <button type="button" class="btn-retorno-adicionar btn-modal text-nowrap" data-url="{% url 'create_encaixe' %}" data-bs-toggle="modal" data-bs-target="#modalGenerico">
+                                        <i class="fa-solid fa-plus"></i>
+                                        <span>Adicionar</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div style="max-height: 360px; overflow-y: auto;">
+                                {% if encaixes %}
+                                    {% for encaixe in encaixes %}
+                                        <div class="p-3 border-bottom retorno-item-card">
+                                            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                                    <strong style="color: #0f172a; font-size: 13.5px;">{{ encaixe.paciente }}</strong>
+                                                    {% if encaixe.urgente %}
+                                                        <span class="badge bg-danger">
+                                                            <i class="fa-solid fa-triangle-exclamation me-1"></i>Urgente
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge bg-primary">Normal</span>
+                                                    {% endif %}
+                                                </div>
+                                                <button type="button" class="btn-editar-encaixe-dropdown btn-modal flex-shrink-0" data-url="{% url 'update_encaixe' encaixe.pk %}" data-bs-toggle="modal" data-bs-target="#modalGenerico" title="Editar encaixe">
+                                                    <i class="fa-solid fa-pen-to-square"></i>
+                                                    <span>Editar</span>
+                                                </button>
+                                            </div>
+                                            <div class="d-flex align-items-center flex-wrap gap-3 text-muted small mt-1">
+                                                <span>
+                                                    <i class="fa-solid fa-user-doctor me-1" style="color: #004aad;"></i>
+                                                    {{ encaixe.dentista }}
+                                                </span>
+                                                <span>
+                                                    <i class="fa-solid fa-calendar-days me-1" style="color: #ff7a00;"></i>
+                                                    {% if encaixe.qualquer_data %}
+                                                        Qualquer data
+                                                    {% else %}
+                                                        {{ encaixe.data_preferida|date:"d/m/Y" }}
+                                                    {% endif %}
+                                                </span>
+                                                <span>
+                                                    <i class="fa-regular fa-clock me-1" style="color: #004aad;"></i>
+                                                    {{ encaixe.get_turno_desejado_display|default:"Qualquer turno" }}
+                                                </span>
+                                            </div>
+                                            {% if encaixe.observacao %}
+                                                <small class="d-block mt-2 text-secondary">
+                                                    {{ encaixe.observacao }}
+                                                </small>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center p-4">
+                                        <i class="fa-solid fa-circle-check text-success fs-3"></i>
+                                        <p class="mb-0 mt-2 text-muted" style="font-size: 13.5px;">Nenhum encaixe pendente.</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grade de Horários -->
+    <div class="card border-0 shadow-sm custom-card">
+        <div class="card-body p-0">
+            <div class="grade-agenda" id="gradeAgendaScroll">
+
+                <!-- Cabeçalho dos Dias da Semana -->
+                <div class="grade-cabecalho">
+                    <div class="coluna-hora-cabecalho">
+                        <i class="fa-regular fa-clock"></i>
+                    </div>
+                    {% for dia in dias_info %}
+                        <div class="dia-cabecalho {% if dia.data == hoje %}dia-hoje{% endif %}">
+                            <span>{{ dia.data|date:"D" }}</span>
+                            <strong>{{ dia.data|date:"d" }}</strong>
+                            {% if dia.feriado %}
+                                <small>{{ dia.feriado }}</small>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Corpo da Grade (Horários + Colunas dos Dias alinhados no mesmo grid) -->
+                <div class="grade-corpo" id="gradeCorpo">
+                    <div class="coluna-horarios">
+                        {% for hora in horas_grade %}
+                            <div class="horario-label">{{ hora }}</div>
+                        {% endfor %}
+                    </div>
+
+                    {% for dia in dias_info %}
+                        <div class="grade-dia {% if dia.data == hoje %}dia-hoje{% endif %}"
+                             data-data="{{ dia.data|date:'Y-m-d' }}"
+                             data-hora-inicio="{{ hora_inicio_grade }}"
+                             data-intervalo="15">
+
+                            <!-- Indicador visual ao passar o mouse em um horário vazio -->
+                            <div class="indicador-slot-hover"></div>
+
+                            {# AGENDAMENTOS E COMPROMISSOS #}
+                            {% for evento in eventos %}
+                                {% if evento.data == dia.data %}
+
+                                    {% if evento.agendamento %}
+                                        <a href="{% url 'detail_agenda' evento.agendamento.pk %}"
+                                           data-url="{% url 'detail_agenda' evento.agendamento.pk %}"
+                                           data-bs-toggle="modal"
+                                           data-bs-target="#modalGenerico"
+                                           class="evento btn-modal {% if evento.duracao_minutos <= 20 %}evento-curto{% endif %}"
+                                           title="{{ evento.agendamento.horario_inicio|time:'H:i' }} - {{ evento.agendamento.horario_fim|time:'H:i' }} | {{ evento.agendamento.paciente.nome }}"
+                                           style="
+                                               top: {{ evento.top|unlocalize }}px;
+                                               height: {{ evento.altura|unlocalize }}px;
+                                               --ev-left: {{ evento.left_pct|unlocalize }}%;
+                                               --ev-width: {{ evento.largura_pct|unlocalize }}%;
+                                           ">
+                                            <div class="evento-header">
+                                                <span class="evento-horario">
+                                                    <i class="fa-regular fa-clock"></i>
+                                                    {{ evento.agendamento.horario_inicio|time:"H:i" }} -
+                                                    {{ evento.agendamento.horario_fim|time:"H:i" }}
+                                                </span>
+                                            </div>
+
+                                            <div class="evento-paciente">
+                                                {{ evento.agendamento.paciente.nome }}
+                                            </div>
+
+                                            {% if evento.agendamento.dentista and evento.duracao_minutos >= 45 %}
+                                                <div class="evento-dentista">
+                                                    <i class="fa-solid fa-user-doctor"></i>
+                                                    {{ evento.agendamento.dentista }}
+                                                </div>
+                                            {% endif %}
+                                        </a>
+
+                                    {% elif evento.compromisso %}
+                                        <a href="{% url 'detail_compromisso' evento.compromisso.pk %}"
+                                           data-url="{% url 'detail_compromisso' evento.compromisso.pk %}"
+                                           data-bs-toggle="modal"
+                                           data-bs-target="#modalGenerico"
+                                           class="evento btn-modal evento-compromisso {% if evento.duracao_minutos <= 20 %}evento-curto{% endif %}"
+                                           title="{{ evento.compromisso.titulo }}"
+                                           style="
+                                               top: {{ evento.top|unlocalize }}px;
+                                               height: {{ evento.altura|unlocalize }}px;
+                                               --ev-left: {{ evento.left_pct|unlocalize }}%;
+                                               --ev-width: {{ evento.largura_pct|unlocalize }}%;
+                                           ">
+                                            <div class="evento-header">
+                                                <span class="evento-horario">
+                                                    <i class="fa-solid fa-briefcase"></i>
+                                                    {% if evento.dia_inteiro %}
+                                                        Dia inteiro
+                                                    {% else %}
+                                                        {% if evento.data == evento.compromisso.comeca_em %}
+                                                            {{ evento.compromisso.horario_inicio|time:"H:i" }}
+                                                        {% else %}
+                                                            00:00
+                                                        {% endif %}
+                                                        -
+                                                        {% if evento.data == evento.compromisso.termina_em %}
+                                                            {{ evento.compromisso.horario_fim|time:"H:i" }}
+                                                        {% else %}
+                                                            23:59
+                                                        {% endif %}
+                                                    {% endif %}
+                                                </span>
+                                            </div>
+
+                                            <div class="evento-paciente">
+                                                {{ evento.compromisso.titulo }}
+                                            </div>
+
+                                            {% if evento.compromisso.dentista and evento.duracao_minutos >= 45 %}
+                                                <div class="evento-dentista">
+                                                    <i class="fa-solid fa-user-doctor"></i>
+                                                    {{ evento.compromisso.dentista }}
+                                                </div>
+                                            {% endif %}
+                                        </a>
+                                    {% endif %}
+
+                                {% endif %}
+                            {% endfor %}
+
+                        </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calcularHorarioTerminoAgenda() {
+    const inicioInput = document.querySelector('input[name="horario_inicio"]');
+    const duracaoInput = document.querySelector('input[name="duracao_minutos"]');
+    const preview = document.getElementById('horarioTerminoPreview');
+
+    if (!inicioInput || !duracaoInput || !preview) return;
+
+    const val = inicioInput.value;
+    const duracao = parseInt(duracaoInput.value, 10);
+
+    if (!val || isNaN(duracao) || duracao <= 0) {
+        preview.textContent = '--:--';
+        return;
+    }
+
+    const [h, m] = val.split(':').map(Number);
+    if (isNaN(h) || isNaN(m)) {
+        preview.textContent = '--:--';
+        return;
+    }
+
+    const totalMin = (h * 60 + m + duracao) % (24 * 60);
+    const hh = String(Math.floor(totalMin / 60)).padStart(2, '0');
+    const mm = String(totalMin % 60).padStart(2, '0');
+    preview.textContent = `${hh}:${mm}`;
+}
+
+function atualizarCamposRetorno() {
+    const ativar = document.getElementById('ativarRetorno');
+    const cardBox = document.getElementById('cardRetornoBox');
+    const campos = document.getElementById('camposRetorno');
+    const tipo = document.getElementById('id_tipo_retorno');
+    const campoMeses = document.getElementById('campoMeses');
+    const campoData = document.getElementById('campoData');
+    if (!ativar || !campos) return;
+
+    const ativo = ativar.checked;
+    campos.classList.toggle('d-none', !ativo);
+    if (cardBox) cardBox.classList.toggle('ativo', ativo);
+
+    if (ativo && tipo) {
+        if (campoMeses) campoMeses.classList.toggle('d-none', tipo.value !== 'om');
+        if (campoData) campoData.classList.toggle('d-none', tipo.value !== 'dt');
+    }
+}
+
+document.addEventListener('input', function (e) {
+    if (!e.target) return;
+    if (e.target.name === 'horario_inicio' || e.target.name === 'duracao_minutos') {
+        calcularHorarioTerminoAgenda();
+    }
+});
+
+document.addEventListener('change', function (e) {
+    if (!e.target) return;
+    if (e.target.name === 'horario_inicio' || e.target.name === 'duracao_minutos') {
+        calcularHorarioTerminoAgenda();
+    }
+    if (e.target.id === 'ativarRetorno' || e.target.id === 'id_tipo_retorno') {
+        atualizarCamposRetorno();
+    }
+});
+
+new MutationObserver(function () {
+    if (document.getElementById('horarioTerminoPreview')) {
+        calcularHorarioTerminoAgenda();
+    }
+    if (document.getElementById('ativarRetorno')) {
+        atualizarCamposRetorno();
+    }
+}).observe(document.body, { childList: true, subtree: true });
+</script>
+
+<script>
+function sincronizarCamposRetornoModal() {
+    const form = document.querySelector('.retorno-modal-form');
+    if (!form) return;
+
+    const tipo = form.querySelector('[name="tipo_retorno"]');
+    const campoMeses = form.querySelector('#campoMesesModal');
+    const campoData = form.querySelector('#campoDataModal');
+
+    const inputMeses = form.querySelector('[name="meses"]');
+    const inputData = form.querySelector('[name="data_especifica"]');
+
+    if (!tipo || !campoMeses || !campoData) return;
+
+    const valor = tipo.value.trim().toLowerCase();
+    const texto = tipo.options[tipo.selectedIndex]?.text.trim().toLowerCase() || '';
+
+    const ehOutro = valor === 'om' || valor === 'outro' || texto.includes('outro');
+    const ehData = valor === 'dt' || valor === 'data' || texto.includes('data específica') || texto.includes('data especifica');
+
+    campoMeses.classList.toggle('d-none', !ehOutro);
+    campoData.classList.toggle('d-none', !ehData);
+
+    if (!ehOutro && inputMeses) inputMeses.value = '';
+    if (!ehData && inputData) inputData.value = '';
+}
+
+document.addEventListener('change', function(event) {
+    if (event.target.matches('.retorno-modal-form [name="tipo_retorno"]')) {
+        sincronizarCamposRetornoModal();
+    }
+});
+
+document.addEventListener('shown.bs.modal', function() {
+    sincronizarCamposRetornoModal();
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    sincronizarCamposRetornoModal();
+});
+
+document.addEventListener('click', function(e) {
+    const botao = e.target.closest('.btn-excluir-retorno, .btn-excluir-encaixe');
+    if (!botao) return;
+
+    const url = botao.dataset.url;
+
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Erro ao excluir retorno.');
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            window.location.href = "{% url 'agenda' %}";
+        }
+    })
+    .catch(error => {
+        console.error(error);
+        alert('Não foi possível excluir o retorno.');
+    });
+});
+
+document.addEventListener('click', function(e) {
+    const botao = e.target.closest('.btn-alterar-status');
+    if (!botao) return;
+
+    const url = botao.dataset.url;
+    const status = botao.dataset.status;
+
+    botao.disabled = true;
+
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: new URLSearchParams({ status: status })
+    })
+    .then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Erro ao atualizar status.');
+        return data;
+    })
+    .then(data => {
+        if (data.success) {
+            botao.dataset.status = data.status === 'a' ? 'c' : 'a';
+            if (data.status === 'a') {
+                botao.innerHTML = `<span class="badge bg-warning text-dark"><i class="fa-regular fa-clock"></i> Aberto</span>`;
+            } else {
+                botao.innerHTML = `<span class="badge bg-success"><i class="fa-solid fa-check"></i> Concluído</span>`;
+            }
+        }
+    })
+    .catch(error => {
+        console.error(error);
+        alert(error.message);
+    })
+    .finally(() => {
+        botao.disabled = false;
+    });
+});
+
+/* ==========================================
+   HOVER E CRIAÇÃO DE AGENDAMENTO NA GRADE
+========================================== */
+document.addEventListener('DOMContentLoaded', function () {
+    const grade = document.querySelector('.grade-agenda');
+    const botaoNovo = document.querySelector('.btn-novo-registro');
+
+    if (!grade || !botaoNovo) return;
+
+    const baseUrl = botaoNovo.dataset.baseUrl || botaoNovo.dataset.url;
+
+    botaoNovo.addEventListener('click', function (e) {
+        if (e.isTrusted) {
+            const url = new URL(baseUrl, window.location.origin);
+            const filtroDentista = document.querySelector('select[name="dentista"]');
+            if (filtroDentista && filtroDentista.value) {
+                url.searchParams.set('dentista', filtroDentista.value);
+            }
+            botaoNovo.dataset.url = url.pathname + url.search;
+        }
+    });
+
+    function calcularSlot(coluna, clientY) {
+        const rect = coluna.getBoundingClientRect();
+        const posicaoY = Math.max(0, clientY - rect.top);
+        const intervalo = parseInt(coluna.dataset.intervalo || '15', 10);
+        const horaInicio = coluna.dataset.horaInicio || '08:00';
+
+        const minutosPorPixel = 60 / 140;
+        const minutosClicados = Math.floor((posicaoY * minutosPorPixel) / intervalo) * intervalo;
+
+        const [hora, minuto] = horaInicio.split(':').map(Number);
+        const horarioTotal = Math.min(hora * 60 + minuto + minutosClicados, 1439);
+
+        const horaFinal = String(Math.floor(horarioTotal / 60)).padStart(2, '0');
+        const minutoFinal = String(horarioTotal % 60).padStart(2, '0');
+        const topPx = minutosClicados * (140 / 60);
+
+        return { horario: `${horaFinal}:${minutoFinal}`, topPx };
+    }
+
+    grade.addEventListener('mousemove', function (e) {
+        const coluna = e.target.closest('.grade-dia');
+        if (!coluna) return;
+
+        const indicador = coluna.querySelector('.indicador-slot-hover');
+        if (!indicador) return;
+
+        if (e.target.closest('.evento')) {
+            indicador.style.display = 'none';
+            return;
+        }
+
+        const { horario, topPx } = calcularSlot(coluna, e.clientY);
+        indicador.style.display = 'flex';
+        indicador.style.top = `${topPx}px`;
+        indicador.innerHTML = `<i class="fa-solid fa-plus me-1"></i> ${horario}`;
+    });
+
+    grade.addEventListener('click', function (e) {
+        const coluna = e.target.closest('.grade-dia');
+        if (!coluna) return;
+
+        if (e.target.closest('.evento')) return;
+
+        const data = coluna.dataset.data;
+        if (!data) return;
+
+        const { horario } = calcularSlot(coluna, e.clientY);
+
+        const url = new URL(baseUrl, window.location.origin);
+        url.searchParams.set('data', data);
+        url.searchParams.set('horario_inicio', horario);
+
+        const filtroDentista = document.querySelector('select[name="dentista"]');
+        if (filtroDentista && filtroDentista.value) {
+            url.searchParams.set('dentista', filtroDentista.value);
+        }
+
+        botaoNovo.dataset.url = url.pathname + url.search;
+        botaoNovo.click();
+    });
+});
+
+document.addEventListener('change', function(e) {
+    if (e.target.id !== 'statusAgendamento') return;
+
+    const select = e.target;
+    const url = select.dataset.url;
+    const statusAnterior = select.dataset.statusAnterior ?? select.value;
+    const feedback = document.getElementById('statusFeedback');
+
+    select.disabled = true;
+    if (feedback) feedback.textContent = 'Salvando...';
+
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: new URLSearchParams({ status: select.value })
+    })
+    .then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Erro ao atualizar status.');
+        return data;
+    })
+    .then(data => {
+        if (data.success) {
+            select.dataset.statusAnterior = data.status;
+            if (feedback) {
+                feedback.textContent = 'Salvo automaticamente: ' + data.status_display;
+                feedback.className = 'text-success mt-1 d-block';
+            }
+        }
+    })
+    .catch(error => {
+        select.value = statusAnterior;
+        if (feedback) {
+            feedback.textContent = error.message;
+            feedback.className = 'text-danger mt-1 d-block';
+        }
+    })
+    .finally(() => {
+        select.disabled = false;
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('statusAgendamento');
+    if (select) {
+        select.dataset.statusAnterior = select.value;
+    }
+});
+
+function atualizarLinhaHoraAtual(rolarAteLinha = false) {
+    const hoje = new Date();
+    const horaAtual = hoje.getHours() * 60 + hoje.getMinutes();
+    const grade = document.getElementById('gradeCorpo');
+    if (!grade) return;
+
+    const primeiraColuna = grade.querySelector('.grade-dia');
+    if (!primeiraColuna) return;
+
+    const inicio = primeiraColuna.dataset.horaInicio;
+    if (!inicio) return;
+
+    const [hora, minuto] = inicio.split(':').map(Number);
+    const minutosInicio = hora * 60 + minuto;
+    const minutosDecorridos = horaAtual - minutosInicio;
+    const posicao = minutosDecorridos * (140 / 60);
+
+    let linha = grade.querySelector('.linha-hora-atual');
+
+    if (posicao < 0 || posicao > primeiraColuna.clientHeight) {
+        if (linha) linha.remove();
+        return;
+    }
+
+    if (!linha) {
+        linha = document.createElement('div');
+        linha.className = 'linha-hora-atual';
+
+        const label = document.createElement('span');
+        label.className = 'linha-hora-atual-label';
+
+        linha.appendChild(label);
+        grade.appendChild(linha);
+    }
+
+    linha.style.top = posicao + 'px';
+    linha.querySelector('.linha-hora-atual-label').textContent =
+        String(hoje.getHours()).padStart(2, '0') + ':' +
+        String(hoje.getMinutes()).padStart(2, '0');
+
+    if (rolarAteLinha) {
+        const containerScroll = document.getElementById('gradeAgendaScroll');
+        if (containerScroll) {
+            containerScroll.scrollTop = Math.max(0, posicao - 140);
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    atualizarLinhaHoraAtual(true);
+});
+setInterval(() => atualizarLinhaHoraAtual(false), 15000);
+</script>
+
+{% include "components/modal/modal_medio.html" %}
+{% endblock %}

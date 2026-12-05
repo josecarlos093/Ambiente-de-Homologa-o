@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Clínica Sorriso & Cia</title>
+    <link rel="icon" href="{% static 'icon/icon.svg' %}">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/registration/login.css' %}">
+</head>
+<body>
+<div class="container">
+    <div class="info-section">
+        <img src="{% static 'img/logo.webp' %}" alt="Logo Clínica Sorriso & Cia" class="logo">
+        <h1>Clínica Sorriso & Cia</h1>
+        <p>Sistema interno de gestão odontológica. <br> Acesso exclusivo para profissionais autorizados</p>
+    </div>
+    {% if messages %}
+        <div id="toast-error" class="toast-error">
+            <span class="material-icons">error</span>
+            <span id="toast-error-text">
+                {% for message in messages %}
+                    {{ message }}
+                {% endfor %}
+            </span>
+        </div>
+    {% endif %}
+    <div class="login-container">
+        <h2>Login</h2>
+        <p class="subtitle">Sistema Odontológico</p>
+        <form method="post">
+            {% csrf_token %}      
+                <div class="form-group">
+                    <label>Usuário</label>
+                    {{ form.username }}
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <div class="password-wrapper">
+                        {{ form.password }}
+                        <span class="material-icons toggle-password" id="togglePassword">
+                            visibility
+                        </span>
+                    </div>
+                </div>
+                <button type="submit" class="btn-acessar">Acessar</button>
+        </form>
+        <div class="system-footer">
+          © Clínica Sorriso & Cia {% now "Y" %}
+        </div>
+    </div>
+</div>
+<script src="{% static 'js/components/temporizador_alertas.js' %}" defer></script>
+<script src="{% static 'js/components/mostrar_ocultar_senha.js' %}" defer></script>
+</body>
+</html>
