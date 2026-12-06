@@ -8,7 +8,7 @@ from django.core.validators import MinValueValidator
 from django.core.exceptions import ValidationError
 from usuarios.models import UF
 
-from configuracao.models import DadosClinica
+from .models import DadosClinica
 
 # Dados Clinica
 class DadosClinica(models.Model):
