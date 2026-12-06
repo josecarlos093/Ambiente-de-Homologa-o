@@ -1,14 +1,9 @@
-import re
-import html
 from django.db import models, transaction
 from tinymce.models import HTMLField
-from django.utils import timezone
 from django.template import Template, Context
 from django.core.validators import MinValueValidator
 from django.core.exceptions import ValidationError
 from usuarios.models import UF
-
-from .models import DadosClinica
 
 # Dados Clinica
 class DadosClinica(models.Model):
@@ -185,24 +180,47 @@ class Anamnese(models.Model):
     def __str__(self):
         return self.nome
 
+
+
+import re
+import html
+
+from django.db import models
+from django.core.exceptions import ValidationError
+from django.template import Template, Context
+from django.utils import timezone
+
+from configuracao.models import DadosClinica
+
+
 class ModeloContrato(models.Model):
+
     nome = models.CharField(max_length=200, unique=True)
+
     padrao = models.BooleanField(default=False)
+
     texto = HTMLField()
+
     criado_em = models.DateTimeField(auto_now_add=True)
 
     def save(self, *args, **kwargs):
+
         if not ModeloContrato.objects.exists():
             self.padrao = True
 
         if self.padrao:
-            ModeloContrato.objects.exclude(pk=self.pk).update(padrao=False)
+            ModeloContrato.objects.exclude(
+                pk=self.pk
+            ).update(padrao=False)
 
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
+
         if self.padrao:
-            raise ValidationError("Não é possível excluir a caixa padrão.")
+            raise ValidationError(
+                "Não é possível excluir a caixa padrão."
+            )
 
         super().delete(*args, **kwargs)
 
@@ -211,6 +229,7 @@ class ModeloContrato(models.Model):
 
 
 class Contrato(models.Model):
+
     modelo = models.ForeignKey(
         ModeloContrato,
         on_delete=models.PROTECT,
@@ -239,9 +258,16 @@ class Contrato(models.Model):
     def __str__(self):
         return f'Contrato - {self.paciente.nome}'
 
+    # ==========================================
+    # GERAR CONTRATO
+    # ==========================================
+
     def gerar_contrato(self):
+
         paciente = self.paciente
         orcamento = self.orcamento
+
+        # DOCUMENTO DO PACIENTE
 
         documento = paciente.documento
 
@@ -375,14 +401,20 @@ class Contrato(models.Model):
             'Valor Contrato': f'R$ {valor}',
         }
 
+        # REMOVE CARACTERES INVISÍVEIS
+
         texto = re.sub(
             r'[\ufeff\u200b\u200c\u200d]',
             '',
             texto
         )
 
+        # SUBSTITUI OS CAMPOS
+
         for chave, valor_substituido in substituicoes.items():
+
             padrao = re.escape(chave)
+
             texto = re.sub(
                 padrao,
                 lambda match: html.escape(
@@ -394,7 +426,12 @@ class Contrato(models.Model):
 
         return texto
 
+    # ==========================================
+    # SALVAR CONTRATO
+    # ==========================================
+
     def save(self, *args, **kwargs):
+
         self.contrato_renderizado = self.gerar_contrato()
 
         super().save(*args, **kwargs)
