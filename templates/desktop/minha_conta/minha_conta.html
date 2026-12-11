@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Minha Conta{% endblock %}
 
 {% block content %}
@@ -345,6 +346,6 @@
         </div>
     </div>
 </div>
-
-{% include "components/modal/modal_pequeno.html" %}
+<script src="{% static 'js/components/mostrar_ocultar_senha.js' %}" defer></script>
+{% include "components/modal/modal_medio.html" %}
 {% endblock %}

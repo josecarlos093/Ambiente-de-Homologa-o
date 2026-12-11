@@ -701,6 +701,9 @@ class ListTratamentoView(PermissaoUsuarioMixin, ListView):
     template_name = 'desktop/configuracao/tratamento/list_tratamento.html'
     context_object_name = 'tratamentos'
 
+    permissao_codename = "view_tratamento"
+    grupos_permitidos = ["Administrador", "Dentista", "Recepcionista"]
+    
     def get_queryset(self):
         queryset = (
             Tratamento.objects
